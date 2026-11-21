@@ -155,3 +155,36 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Java and Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# Build and IDE output
+build/
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+bin/
+.DS_Store
+Thumbs.db
+
+# Local credentials and overrides
+*.local
+.envrc
+*.pem
+*.key
+*.p12
+*.jks
+application-secrets.properties
+application-secrets.yml
+application-secrets.yaml

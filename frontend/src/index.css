@@ -1,3 +1,112 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --color-primary: #047857;
+    --color-primary-hover: #065f46;
+    --color-secondary: #064e3b;
+    --color-primary-light: #ecfdf5;
+    --color-canvas: #f8fafc;
+    --color-surface: #ffffff;
+    --color-foreground: #0f172a;
+    --color-muted: #475569;
+    --color-line: #e2e8f0;
+    --color-control-border: #64748b;
+    --color-neutral-light: #f1f5f9;
+    --color-success: #15803d;
+    --color-success-light: #f0fdf4;
+    --color-warning: #b45309;
+    --color-warning-light: #fffbeb;
+    --color-error: #b91c1c;
+    --color-error-hover: #991b1b;
+    --color-error-light: #fef2f2;
+    --color-info: #1d4ed8;
+    --color-info-light: #eff6ff;
+    --color-focus: #047857;
+    --color-overlay: rgba(15, 23, 42, 0.45);
+    --width-content: 72rem;
+    --width-reading: 42rem;
+    --width-dialog: 32rem;
+    --radius-control: 0.375rem;
+    --radius-panel: 0.5rem;
+    --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-dialog: 0 12px 30px rgba(15, 23, 42, 0.16);
+    --duration-ui: 150ms;
+    --z-dropdown: 20;
+    --z-sticky: 30;
+    --z-toast: 50;
+  }
+
+  body {
+    @apply min-h-screen bg-canvas font-sans text-foreground antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  dialog::backdrop {
+    background-color: var(--color-overlay);
+  }
+}
+
+@layer components {
+  .type-display {
+    @apply text-4xl font-bold leading-tight tracking-tight sm:text-5xl;
+  }
+
+  .type-page {
+    @apply text-2xl font-semibold leading-tight tracking-tight sm:text-3xl;
+  }
+
+  .type-section {
+    @apply text-xl font-semibold leading-snug tracking-tight;
+  }
+
+  .type-card {
+    @apply text-base font-semibold leading-snug;
+  }
+
+  .type-body {
+    @apply text-base leading-7;
+  }
+
+  .type-secondary {
+    @apply text-sm leading-6 text-muted;
+  }
+
+  .type-label {
+    @apply text-sm font-semibold leading-5;
+  }
+
+  .type-caption {
+    @apply text-xs leading-5 text-muted;
+  }
+
+  .ui-control {
+    @apply min-h-11 w-full rounded-control border border-control-border bg-surface px-3 py-2 text-base text-foreground placeholder:text-muted transition-colors duration-ui motion-reduce:transition-none;
+  }
+
+  .ui-control[aria-invalid='true'] {
+    @apply border-error;
+  }
+
+  .ui-control:disabled {
+    @apply cursor-not-allowed border-line bg-neutral-light text-muted;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

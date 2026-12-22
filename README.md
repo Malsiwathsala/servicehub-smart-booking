@@ -107,6 +107,8 @@ Open `http://localhost:5173`. Vite proxies requests under `/api` to the local ba
 
 The frontend uses React Router with nested public and dashboard layouts. Services, authentication, customer, provider and administrator routes currently display placeholders. The role-specific layouts are routing previews until authentication state and route guards are implemented in milestone 5.5.
 
+The Serviva light-theme design system uses semantic Tailwind tokens, locally bundled Inter, Lucide icons and reusable UI components. Open `http://localhost:5173/design-system` during frontend development to preview the components. The showcase is excluded from production routing. See [design-system documentation](docs/design-system.md) for usage and accessibility conventions.
+
 The frontend API base URL defaults to `/api`. Set `VITE_API_BASE_URL` in `frontend/.env.local` only if a different public API base URL is required. See [frontend/.env.example](frontend/.env.example). Vite exposes this value to the browser, so never put credentials or signing secrets in `VITE_` variables. Keep `/api` for same-origin deployments and the existing development proxy.
 
 Production static hosting must serve `index.html` for frontend navigation and reloads, while forwarding API paths to the backend. See [Frontend architecture](docs/architecture.md#frontend-architecture-and-routing) for the route structure and import conventions.
@@ -133,6 +135,7 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 3.1 frontend migrated to JavaScript and JSX, using Vite for production builds.
 - Phase 4 availability and booking engine implemented.
 - Phase 5.1 frontend architecture, public and dashboard routing, and placeholder error pages implemented.
+- Phase 5.2 Serviva design system, reusable UI components and development-only showcase implemented.
 - React authentication, management and booking screens remain future work.
 
 ### Verify builds

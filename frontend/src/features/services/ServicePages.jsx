@@ -15,8 +15,8 @@ export function ServiceDetailsPage() {
 
   return (
     <PlaceholderPage title="Service details" description="Service information and availability will appear here.">
-      <p className="break-all text-sm text-slate-400">Service reference: {serviceId}</p>
-      <Link to="/services" className="mt-4 inline-block text-sm text-teal-300 hover:underline">
+      <p className="break-all text-sm text-muted">Service reference: {serviceId}</p>
+      <Link to="/services" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
         Back to services
       </Link>
     </PlaceholderPage>
@@ -28,8 +28,8 @@ export function ProviderDetailsPage() {
 
   return (
     <PlaceholderPage title="Provider details" description="The public provider profile will appear here.">
-      <p className="break-all text-sm text-slate-400">Provider reference: {providerId}</p>
-      <Link to="/services" className="mt-4 inline-block text-sm text-teal-300 hover:underline">
+      <p className="break-all text-sm text-muted">Provider reference: {providerId}</p>
+      <Link to="/services" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
         Back to services
       </Link>
     </PlaceholderPage>

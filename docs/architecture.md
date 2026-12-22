@@ -61,6 +61,8 @@ The workspace roots `/customer`, `/provider` and `/admin` redirect to their dash
 
 The public `VITE_API_BASE_URL` configuration defaults to `/api` in `src/lib/config.js`. The Vite development proxy continues forwarding `/api` to the backend. No API client is implemented in this milestone. Use `frontend/.env.local` to override the public URL if necessary and keep credentials outside all `VITE_` variables. Production hosting must provide an SPA history fallback to `index.html` for frontend routes while proxying API requests separately.
 
+Milestone 5.2 adds semantic light-theme tokens in `src/index.css` and the Tailwind theme, and reusable primitives under `src/components/ui/`. Public and dashboard layout foundations share these tokens and components. The development-only `/design-system` route previews the primitives; its page is lazy-loaded in development and excluded from production routing. See [design-system documentation](design-system.md).
+
 ## Spring Profiles
 
 | Profile | Purpose |

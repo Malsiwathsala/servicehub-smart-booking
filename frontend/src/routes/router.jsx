@@ -19,6 +19,7 @@ import {
   ProviderAvailabilityPage,
 } from '@/features/provider/ProviderPages'
 import { AdminDashboardPage, AdminCategoriesPage } from '@/features/admin/AdminPages'
+import Spinner from '@/components/ui/Spinner'
 
 const customerLinks = [
   { to: 'dashboard', label: 'Dashboard' },
@@ -51,6 +52,13 @@ export const router = createBrowserRouter(
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="403" element={<ForbiddenPage />} />
+        {import.meta.env.DEV && (
+          <Route
+            path="design-system"
+            hydrateFallbackElement={<Spinner label="Loading design system" />}
+            lazy={async () => ({ Component: (await import('@/pages/dev/DesignSystemPage')).default })}
+          />
+        )}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="customer" element={<DashboardLayout title="Customer" links={customerLinks} />}>

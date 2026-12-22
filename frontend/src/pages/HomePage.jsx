@@ -8,31 +8,31 @@ const previews = [
 
 export default function HomePage() {
   return (
-    <div className="max-w-2xl">
-      <section className="border-l-4 border-teal-400 pl-6">
-        <h1 className="text-4xl font-bold tracking-tight text-slate-100 sm:text-5xl">
+    <div className="max-w-reading">
+      <section className="border-l-4 border-primary pl-6">
+        <h1 className="type-display">
           Better services. Easier life.
         </h1>
-        <p className="mt-4 text-slate-300">
+        <p className="type-body mt-4 text-muted">
           Serviva is a smart service booking platform. The frontend routes are ready for the next
           development milestones.
         </p>
         <Link
           to="/services"
-          className="mt-6 inline-block rounded-md bg-teal-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-teal-300"
+          className="mt-6 inline-flex min-h-11 items-center rounded-control bg-primary px-4 py-2.5 text-sm font-semibold text-surface hover:bg-primary-hover"
         >
           Explore services
         </Link>
       </section>
-      <section className="mt-10 border-t border-slate-800 pt-6">
-        <h2 className="text-lg font-semibold text-slate-100">Workspace previews</h2>
-        <p className="mt-2 text-sm text-slate-400">These routes currently display placeholders.</p>
+      <section className="mt-10 border-t border-line pt-6">
+        <h2 className="type-section">Workspace previews</h2>
+        <p className="type-secondary mt-2">These routes currently display placeholders.</p>
         <nav aria-label="Workspace previews" className="mt-4 flex flex-wrap gap-3">
           {previews.map(({ to, label }) => (
             <Link
               key={to}
               to={to}
-              className="rounded-md border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:border-teal-400 hover:text-teal-300"
+              className="inline-flex min-h-11 items-center rounded-control border border-control-border bg-surface px-4 py-2 text-sm font-medium text-foreground hover:border-primary hover:text-primary"
             >
               {label}
             </Link>

@@ -1,12 +1,13 @@
 import { Outlet } from 'react-router'
 import BrandLink from '@/components/BrandLink'
 import NavigationLink from '@/components/NavigationLink'
+import Container from '@/components/ui/Container'
 
 export default function PublicLayout() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
+    <div className="min-h-screen bg-canvas text-foreground">
+      <header className="border-b border-line bg-surface">
+        <Container className="flex flex-wrap items-center justify-between gap-4 py-4">
           <BrandLink />
           <nav aria-label="Public navigation" className="flex flex-wrap gap-1">
             <NavigationLink to="/" end>
@@ -15,12 +16,13 @@ export default function PublicLayout() {
             <NavigationLink to="/services">Services</NavigationLink>
             <NavigationLink to="/login">Log in</NavigationLink>
             <NavigationLink to="/register">Register</NavigationLink>
+            {import.meta.env.DEV && <NavigationLink to="/design-system">UI preview</NavigationLink>}
           </nav>
-        </div>
+        </Container>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+      <Container as="main" className="py-10 sm:py-14">
         <Outlet />
-      </main>
+      </Container>
     </div>
   )
 }

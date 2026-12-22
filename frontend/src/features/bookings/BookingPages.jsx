@@ -10,8 +10,8 @@ export function CustomerBookingDetailsPage() {
 
   return (
     <PlaceholderPage title="Booking details" description="Appointment information and eligible booking actions will appear here.">
-      <p className="break-all text-sm text-slate-400">Booking reference: {bookingId}</p>
-      <Link to="/customer/bookings" className="mt-4 inline-block text-sm text-teal-300 hover:underline">
+      <p className="break-all text-sm text-muted">Booking reference: {bookingId}</p>
+      <Link to="/customer/bookings" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
         Back to my bookings
       </Link>
     </PlaceholderPage>

@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
 
-export default function BrandLink() {
+export default function BrandLink({ showTagline = false }) {
   return (
     <Link
       to="/"
-      className="text-2xl font-bold tracking-tight text-teal-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-400"
+      className="inline-flex flex-col rounded-control text-primary hover:text-primary-hover"
     >
-      Serviva
+      <span className="text-2xl font-bold tracking-tight">Serviva</span>
+      {showTagline && <span className="type-caption font-normal">Better services. Easier life.</span>}
     </Link>
   )
 }

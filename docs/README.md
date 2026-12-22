@@ -6,3 +6,4 @@
 - [Authentication API](authentication.md) documents Phase 2 endpoints, security and administrator provisioning.
 - [Service management](service-management.md) documents provider profiles, categories, services and public discovery.
 - [Booking engine](booking-engine.md) documents availability calculation, appointments, lifecycle and concurrency.
+- [Serviva design system](design-system.md) documents visual tokens, reusable UI components and accessibility conventions.

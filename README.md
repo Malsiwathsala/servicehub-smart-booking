@@ -1,6 +1,6 @@
 ﻿# ServiceHub
 
-ServiceHub is a full-stack smart service booking platform designed to help customers discover services and schedule appointments with providers. Phase 1 establishes the React client, Spring Boot API, and local development workflow.
+ServiceHub is a full-stack smart service booking platform designed to help customers discover services and schedule appointments with providers. The project includes the React client, native PostgreSQL backend foundation, and Phase 2 authentication and authorization API.
 
 ## Technology stack
 
@@ -53,11 +53,28 @@ If the application credentials are already saved in the ignored root `.env`, loa
 
 ```powershell
 Get-Content -LiteralPath .env | ForEach-Object {
-    if ($_ -match '^\s*(DB_USERNAME|DB_PASSWORD|TEST_DB_USERNAME|TEST_DB_PASSWORD)=(.*)$') {
+    if ($_ -match '^\s*(DB_USERNAME|DB_PASSWORD|TEST_DB_USERNAME|TEST_DB_PASSWORD|JWT_SIGNING_KEY)=(.*)$') {
         [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process')
     }
 }
 ```
+
+### Configure authentication
+
+The database-backed profiles require `JWT_SIGNING_KEY`, a Base64-encoded secret of at least 32 random bytes. Generate a new development key in PowerShell if you have not already configured one:
+
+```powershell
+$keyBytes = New-Object byte[] 32
+$keyGenerator = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try {
+    $keyGenerator.GetBytes($keyBytes)
+    $env:JWT_SIGNING_KEY = [Convert]::ToBase64String($keyBytes)
+} finally {
+    $keyGenerator.Dispose()
+}
+```
+
+Keep the key in the ignored local environment or an appropriate production secret store. Use distinct keys for each environment. Integration tests generate an independent temporary key automatically.
 
 ### Start the API
 
@@ -88,7 +105,17 @@ npm run dev
 
 Open `http://localhost:5173`. Vite proxies requests under `/api` to the local backend, so `http://localhost:5173/api/health` also works with both servers running.
 
-Swagger UI is available at http://localhost:8080/swagger-ui.html and Actuator health at http://localhost:8080/actuator/health.
+Swagger UI is available at http://localhost:8080/swagger-ui.html and Actuator health at http://localhost:8080/actuator/health. The dev profile supports HTTP on localhost. Use the prod profile with HTTPS and an explicit database URL and allowed CORS origins when deploying.
+
+### Authentication API
+
+Public registration supports CUSTOMER and PROVIDER roles. Login returns a 15-minute bearer access token and an HttpOnly rotating refresh cookie. Use the CSRF endpoint before authentication POST requests. See [Authentication API and administrator provisioning](docs/authentication.md) for endpoint contracts, examples, cookie behavior and operational procedures.
+
+### Development progress
+
+- Phase 1 database and backend foundation complete (commit e5148a9).
+- Phase 2 authentication and authorization API implemented with PostgreSQL integration tests.
+- React authentication screens, provider catalog, availability and bookings remain future work.
 
 ### Verify builds
 

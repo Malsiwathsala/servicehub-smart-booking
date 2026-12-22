@@ -17,8 +17,8 @@ All modules live under `com.servicehub.api`:
 | Module | Responsibility | Status |
 | --- | --- | --- |
 | `common` | Shared infrastructure (`ProblemDetail` handler, `CorrelationIdFilter`, `Clock`, OpenAPI config) | Phase 1 |
-| `auth` | Registration, login, JWT access tokens, rotating refresh tokens, logout | Planned (Phase 2) |
-| `user` | User accounts, roles, profile updates | Planned (Phase 2) |
+| `auth` | Registration, login, JWT access tokens, rotating refresh tokens, logout | Implemented (Phase 2) |
+| `user` | User accounts, roles, authenticated profile | Implemented (Phase 2) |
 | `provider` | Provider profiles, verification, public profiles | Planned (Phase 3) |
 | `catalog` | Categories, services CRUD, keyword discovery/filtering | Planned (Phase 3) |
 | `availability` | Weekly schedule rules, date exceptions, timezone-aware slot generation | Planned (Phase 4) |
@@ -38,9 +38,19 @@ All modules live under `com.servicehub.api`:
 | Profile | Purpose |
 | --- | --- |
 | `local` | Default smoke-test profile with datasource auto-configuration disabled (runs without PostgreSQL) |
-| `dev` | Local PostgreSQL + Flyway (`ddl-auto=validate`) |
+| `dev` | Local PostgreSQL + Flyway (`ddl-auto=validate`), authentication with local HTTP cookies |
 | `test` | Native PostgreSQL integration tests using servicehub_test (`ddl-auto=validate`) |
-| `prod` | Strict production settings driven by environment variables |
+| `prod` | Database and signing key supplied via environment variables, Secure host-prefixed cookies over HTTPS |
+
+## Authentication and authorization
+
+The auth module uses Spring Security Resource Server with Nimbus HS256 JWTs and a PostgreSQL-backed refresh session. Users have one role (CUSTOMER, PROVIDER or ADMIN), a normalized unique email and an account status. The user module owns its JPA repository and exposes account DTOs to auth.
+
+Access tokens have a 15-minute maximum lifetime and are checked for issuer, audience, signature, timestamps, role, active account and active session family. This database check provides immediate revocation on logout, refresh reuse or account disablement. Refresh tokens are opaque 256-bit random values stored only as SHA-256 hashes, with a seven-day absolute family expiry. Rotation locks the family row before consuming a token. Reuse revokes the family in the same transaction.
+
+Cookie-based authentication POST requests require a Spring Security CSRF token. Production uses Secure, HttpOnly, SameSite=Lax, host-prefixed cookies. Development uses local HTTP cookies. CORS permits explicit origins with credentials. PostgreSQL fixed-window buckets limit login attempts by email and client address. The frontend contract keeps access tokens in memory and obtains new tokens through the refresh endpoint.
+
+See [Authentication API](authentication.md) for operational details.
 
 ## Architecture Decision Records
 

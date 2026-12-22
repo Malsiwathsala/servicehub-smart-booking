@@ -147,6 +147,8 @@ class AuthenticationIntegrationTest extends PostgresIntegrationTestBase {
         MvcResult initial = login();
         Cookie refresh = refreshCookie(initial);
         mvc.perform(post("/api/auth/logout").cookie(refresh)).andExpect(status().isForbidden());
+        mvc.perform(post("/api/auth/logout").cookie(refresh).header("Authorization", "Bearer " + access(initial)))
+                .andExpect(status().isForbidden());
         send("/logout", null, refresh).andExpect(status().isNoContent())
                 .andExpect(header().string("Set-Cookie", org.hamcrest.Matchers.containsString("Max-Age=0")));
         send("/refresh", null, refresh).andExpect(status().isUnauthorized());

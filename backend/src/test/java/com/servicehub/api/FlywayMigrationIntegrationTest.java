@@ -17,9 +17,9 @@ class FlywayMigrationIntegrationTest extends PostgresIntegrationTestBase {
     void usesDedicatedDatabaseAndSuccessfulMigration() {
         assertThat(jdbcTemplate.queryForObject("SELECT current_database()", String.class))
                 .isEqualTo("servicehub_test");
-        assertThat(jdbcTemplate.queryForObject(
-                "SELECT success FROM flyway_schema_history WHERE version = '1'", Boolean.class))
-                .isTrue();
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank", String.class))
+                .contains("1", "2", "3");
     }
 
     @Test

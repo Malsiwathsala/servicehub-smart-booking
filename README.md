@@ -6,7 +6,7 @@ ServiceHub is a full-stack smart service booking platform designed to help custo
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React, JavaScript, Vite, Tailwind CSS |
+| Frontend | React, JavaScript, Vite, Tailwind CSS, React Router |
 | Backend | Java 21, Spring Boot, Maven, Spring Web MVC, Spring Security, Bean Validation |
 | Persistence | Spring Data JPA, PostgreSQL 17, Flyway |
 
@@ -105,6 +105,12 @@ npm run dev
 
 Open `http://localhost:5173`. Vite proxies requests under `/api` to the local backend, so `http://localhost:5173/api/health` also works with both servers running.
 
+The frontend uses React Router with nested public and dashboard layouts. Services, authentication, customer, provider and administrator routes currently display placeholders. The role-specific layouts are routing previews until authentication state and route guards are implemented in milestone 5.5.
+
+The frontend API base URL defaults to `/api`. Set `VITE_API_BASE_URL` in `frontend/.env.local` only if a different public API base URL is required. See [frontend/.env.example](frontend/.env.example). Vite exposes this value to the browser, so never put credentials or signing secrets in `VITE_` variables. Keep `/api` for same-origin deployments and the existing development proxy.
+
+Production static hosting must serve `index.html` for frontend navigation and reloads, while forwarding API paths to the backend. See [Frontend architecture](docs/architecture.md#frontend-architecture-and-routing) for the route structure and import conventions.
+
 Swagger UI is available at http://localhost:8080/swagger-ui.html and Actuator health at http://localhost:8080/actuator/health. The dev profile supports HTTP on localhost. Use the prod profile with HTTPS and an explicit database URL and allowed CORS origins when deploying.
 
 ### Authentication API
@@ -126,6 +132,7 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 3 provider profiles, service categories, management and discovery API implemented.
 - Phase 3.1 frontend migrated to JavaScript and JSX, using Vite for production builds.
 - Phase 4 availability and booking engine implemented.
+- Phase 5.1 frontend architecture, public and dashboard routing, and placeholder error pages implemented.
 - React authentication, management and booking screens remain future work.
 
 ### Verify builds

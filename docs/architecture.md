@@ -4,7 +4,7 @@ ServiceHub is built as a **modular monolith** to keep domain boundaries crisp wh
 
 ## Technology Stack
 
-- **Frontend:** React 19, JavaScript (ES6+) and JSX, Vite 8, Tailwind CSS 3.4
+- **Frontend:** React 19, JavaScript (ES6+) and JSX, Vite 8, Tailwind CSS 3.4, React Router 7
 - **Backend:** Java 21, Spring Boot 4.1.2, Spring Web MVC, Spring Security 7, Spring Data JPA (Hibernate 7.4), Bean Validation
 - **Database:** PostgreSQL 17, Flyway 12.4
 - **Local Infrastructure:** Native PostgreSQL on port 5433
@@ -32,6 +32,34 @@ All modules live under `com.servicehub.api`:
 1. Modules communicate via public service interfaces and DTOs — never directly through another module's JPA repositories or entities.
 2. Cross-module side effects (such as notifications and emails) use Spring application events with `@TransactionalEventListener(phase = AFTER_COMMIT)`.
 3. Package-private visibility is preferred for controllers, entities, and repositories.
+
+## Frontend architecture and routing
+
+Milestone 5.1 establishes the Serviva frontend application shell, using React Router's browser router and nested outlets. The app entry point renders the router once, while feature pages define their own presentation. The route tree includes an application-level error element for rendering failures, an explicit 403 page and a catch-all 404 page.
+
+| Directory | Responsibility |
+| --- | --- |
+| `src/app/` | Application composition and router provider |
+| `src/components/` | Reusable brand, navigation and placeholder components |
+| `src/features/` | Auth, services, bookings, customer, provider and admin pages |
+| `src/layouts/` | Public and role-specific dashboard layout foundations |
+| `src/lib/` | Public frontend configuration |
+| `src/pages/` | Home and system pages |
+| `src/routes/` | Browser route tree and workspace navigation definitions |
+
+Use `@/` (Vite alias for `src/`) for imports across directories and relative imports for adjacent modules. All frontend code remains JavaScript and JSX. Add feature-specific business logic within the relevant feature when needed.
+
+| Area | Route paths |
+| --- | --- |
+| Public | `/`, `/services`, `/services/:serviceId`, `/providers/:providerId`, `/login`, `/register` |
+| Customer | `/customer/dashboard`, `/customer/bookings`, `/customer/bookings/:bookingId` |
+| Provider | `/provider/dashboard`, `/provider/profile`, `/provider/services`, `/provider/availability`, `/provider/bookings` |
+| Administrator | `/admin/dashboard`, `/admin/categories`, `/admin/bookings` |
+| System | `/403`, catch-all 404 |
+
+The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Layouts and client-side navigation are implemented. Feature routes show clearly identified placeholders and do not load API data or maintain authentication state. Dashboard URLs are accessible routing previews until milestone 5.5 introduces real authentication and role guards. Backend authorization remains the source of truth.
+
+The public `VITE_API_BASE_URL` configuration defaults to `/api` in `src/lib/config.js`. The Vite development proxy continues forwarding `/api` to the backend. No API client is implemented in this milestone. Use `frontend/.env.local` to override the public URL if necessary and keep credentials outside all `VITE_` variables. Production hosting must provide an SPA history fallback to `index.html` for frontend routes while proxying API requests separately.
 
 ## Spring Profiles
 

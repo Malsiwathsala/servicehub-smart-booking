@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 @Service
 @Profile("!local")
@@ -25,6 +26,18 @@ public class ProviderProfiles {
 
     public ProviderDtos.PrivateProfile own(UUID userId) {
         return profiles.findByUserId(userId).orElseThrow(ProviderProfiles::missing).privateView();
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public UUID lockOwn(UUID userId) {
+        return jdbc.query("SELECT id FROM provider_profiles WHERE user_id=? FOR UPDATE",
+                (rs, row) -> rs.getObject(1, UUID.class), userId).stream().findFirst().orElseThrow(ProviderProfiles::missing);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lock(UUID providerId) {
+        jdbc.query("SELECT id FROM provider_profiles WHERE id=? FOR UPDATE",
+                (rs, row) -> rs.getObject(1, UUID.class), providerId).stream().findFirst().orElseThrow(ProviderProfiles::missing);
     }
 
     @Transactional

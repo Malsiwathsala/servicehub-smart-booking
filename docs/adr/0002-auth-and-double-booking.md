@@ -14,14 +14,14 @@ ServiceHub handles authenticated bookings across `CUSTOMER`, `PROVIDER`, and `AD
 - Rotate refresh tokens on every refresh and revoke the entire token family on reuse detection.
 - Hash passwords with `BCryptPasswordEncoder` (strength 12). Require CSRF tokens on browser authentication POST requests, explicit credentialed CORS origins, normalized unique emails, and PostgreSQL-backed login throttling. Verify account status, role and refresh-family status when accepting access tokens. Public registration supports CUSTOMER and PROVIDER only; an operator provisions ADMIN through controlled database promotion.
 
-### Double-Booking Prevention (Planned for Phase 4)
+### Double-Booking Prevention (Implemented in Phase 4)
 Enforce correctness in three layers:
-1. Application-level slot validation in the provider's IANA timezone (`ZoneId`), respecting buffers and minimum lead time.
+1. Application-level slot validation in the provider's IANA timezone (`ZoneId`), respecting working periods, unavailability, the configurable slot grid and future-only starts. A provider profile row lock coordinates availability and booking writes.
 2. **PostgreSQL `btree_gist` exclusion constraint** on `bookings`:
-   `EXCLUDE USING gist (provider_id WITH =, time_range WITH &&) WHERE (status IN ('PENDING', 'CONFIRMED'))`.
+   `EXCLUDE USING gist (provider_id WITH =, tstzrange(starts_at, ends_at, '[)') WITH &&) WHERE (status IN ('PENDING', 'CONFIRMED'))`.
    Map SQLSTATE `23P01` to HTTP `409 Conflict` (`SLOT_UNAVAILABLE`).
-3. Client-supplied `Idempotency-Key` header persisted with a unique `(customer_id, idempotency_key)` constraint to safely absorb network retries.
+3. Optional client-supplied `Idempotency-Key` header persisted with a unique `(customer_id, idempotency_key)` constraint to safely absorb network retries.
 
 ## Consequences
-- Keeping access tokens in memory reduces persistence of exposed credentials. CSRF protection, short lifetimes and refresh-family revocation reduce session abuse. The planned exclusion constraint protects against concurrent booking conflicts.
+- Keeping access tokens in memory reduces persistence of exposed credentials. CSRF protection, short lifetimes and refresh-family revocation reduce session abuse. The exclusion constraint protects against concurrent booking conflicts.
 - Requires same-origin reverse proxying in production (or careful cookie configuration) so `SameSite=Lax` cookies work seamlessly.

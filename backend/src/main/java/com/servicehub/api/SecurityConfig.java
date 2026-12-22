@@ -41,7 +41,7 @@ class SecurityConfig {
         CorsConfiguration cors = new CorsConfiguration();
         cors.setAllowedOrigins(origins);
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-XSRF-TOKEN", "X-Request-Id"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-XSRF-TOKEN", "X-Request-Id", "Idempotency-Key"));
         cors.setExposedHeaders(List.of("X-Request-Id"));
         cors.setAllowCredentials(true);
         cors.validateAllowCredentials();
@@ -82,7 +82,7 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/health", "/actuator/health", "/actuator/health/**",
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/api/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/categories", "/api/services", "/api/services/{id}",
-                                "/api/providers/{id}").permitAll()
+                                "/api/services/{id}/availability", "/api/providers/{id}").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
                                 "/api/auth/refresh", "/api/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").hasAnyRole("CUSTOMER", "PROVIDER", "ADMIN")

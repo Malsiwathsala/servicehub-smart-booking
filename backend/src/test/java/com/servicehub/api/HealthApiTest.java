@@ -32,6 +32,22 @@ class HealthApiTest {
     }
 
     @Test
+    void anonymousGetActuatorHealthReturnsUp() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        {"status":"UP"}
+                        """, JsonCompareMode.LENIENT));
+    }
+
+    @Test
+    void anonymousGetOpenApiDocsReturnsOk() throws Exception {
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+    }
+
+    @Test
     void anonymousGetToUnrelatedApiPathIsForbidden() throws Exception {
         mockMvc.perform(get("/api/private"))
                 .andExpect(status().isForbidden());

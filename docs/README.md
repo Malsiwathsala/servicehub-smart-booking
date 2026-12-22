@@ -1,3 +1,5 @@
 # ServiceHub documentation
 
-This directory is reserved for architecture decisions, API design, and PostgreSQL schema documentation as ServiceHub evolves.
+- [Architecture](architecture.md) describes module boundaries, profiles and the technology stack.
+- [Architecture decisions](adr/) records significant design choices.
+- [Local development and database setup](../README.md) explains native PostgreSQL, credentials and verification.

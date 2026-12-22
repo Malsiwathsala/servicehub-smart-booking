@@ -1,6 +1,6 @@
 ﻿# ServiceHub
 
-ServiceHub is a full-stack smart service booking platform designed to help customers discover services and schedule appointments with providers. The project includes the React client, native PostgreSQL backend foundation, and Phase 2 authentication and authorization API.
+ServiceHub is a full-stack smart service booking platform designed to help customers discover services and schedule appointments with providers. The project includes the Serviva React client, native PostgreSQL backend foundation, authentication and authorization, provider profiles, service categories and public service discovery.
 
 ## Technology stack
 
@@ -111,11 +111,16 @@ Swagger UI is available at http://localhost:8080/swagger-ui.html and Actuator he
 
 Public registration supports CUSTOMER and PROVIDER roles. Login returns a 15-minute bearer access token and an HttpOnly rotating refresh cookie. Use the CSRF endpoint before authentication POST requests. See [Authentication API and administrator provisioning](docs/authentication.md) for endpoint contracts, examples, cookie behavior and operational procedures.
 
+### Provider and service management
+
+Providers can maintain their profile and manage their services. Administrators manage categories, and public clients can browse active services and provider profiles with PostgreSQL search, filters, sorting and pagination. See [Service management API](docs/service-management.md) for endpoints, validation, authorization and category seeding.
+
 ### Development progress
 
 - Phase 1 database and backend foundation complete (commit e5148a9).
-- Phase 2 authentication and authorization API implemented with PostgreSQL integration tests.
-- React authentication screens, provider catalog, availability and bookings remain future work.
+- Phase 2 authentication and authorization API complete and merged (a41d3da).
+- Phase 3 provider profiles, service categories, management and discovery API implemented.
+- React authentication and management screens, availability and bookings remain future work.
 
 ### Verify builds
 

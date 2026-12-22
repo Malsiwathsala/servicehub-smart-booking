@@ -4,3 +4,4 @@
 - [Architecture decisions](adr/) records significant design choices.
 - [Local development and database setup](../README.md) explains native PostgreSQL, credentials and verification.
 - [Authentication API](authentication.md) documents Phase 2 endpoints, security and administrator provisioning.
+- [Service management](service-management.md) documents provider profiles, categories, services and public discovery.

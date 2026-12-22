@@ -19,13 +19,13 @@ All modules live under `com.servicehub.api`:
 | `common` | Shared infrastructure (`ProblemDetail` handler, `CorrelationIdFilter`, `Clock`, OpenAPI config) | Phase 1 |
 | `auth` | Registration, login, JWT access tokens, rotating refresh tokens, logout | Implemented (Phase 2) |
 | `user` | User accounts, roles, authenticated profile | Implemented (Phase 2) |
-| `provider` | Provider profiles, verification, public profiles | Planned (Phase 3) |
-| `catalog` | Categories, services CRUD, keyword discovery/filtering | Planned (Phase 3) |
+| `provider` | Provider profiles and public profiles | Implemented (Phase 3) |
+| `catalog` | Categories, services management, keyword discovery/filtering | Implemented (Phase 3) |
 | `availability` | Weekly schedule rules, date exceptions, timezone-aware slot generation | Planned (Phase 4) |
 | `booking` | Booking lifecycle, state machine, history, idempotency, double-booking guard | Planned (Phase 4) |
 | `review` | Verified booking reviews, provider replies, rating aggregates | Planned (Phase 6) |
 | `notification` | In-app notifications and email adapter via `AFTER_COMMIT` events | Planned (Phase 6) |
-| `admin` | Moderation queues, category management, platform overview KPIs | Planned (Phase 5) |
+| `admin` | Category management in catalog (Phase 3), moderation and KPIs (Phase 5) | Partial (Phase 3) |
 | `search` | Future `pgvector` semantic / hybrid search port | Planned (Phase 8) |
 
 ### Boundary Rules
@@ -51,6 +51,12 @@ Access tokens have a 15-minute maximum lifetime and are checked for issuer, audi
 Cookie-based authentication POST requests require a Spring Security CSRF token. Production uses Secure, HttpOnly, SameSite=Lax, host-prefixed cookies. Development uses local HTTP cookies. CORS permits explicit origins with credentials. PostgreSQL fixed-window buckets limit login attempts by email and client address. The frontend contract keeps access tokens in memory and obtains new tokens through the refresh endpoint.
 
 See [Authentication API](authentication.md) for operational details.
+
+## Provider and catalog
+
+The provider module exposes account-scoped profile DTOs to catalog. Catalog owns category and service JPA repositories. Management writes enforce JWT-derived ownership and retain archived services for future appointment references. The public read model uses parameterized PostgreSQL joins across service, category, profile and account status, with pg_trgm indexes for literal substring search. V3 seeds the initial seven active categories deterministically. Public and private DTOs expose only the fields required by their respective endpoints.
+
+See [Service management](service-management.md) for the API, visibility and lifecycle rules.
 
 ## Architecture Decision Records
 

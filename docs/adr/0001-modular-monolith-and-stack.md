@@ -8,7 +8,7 @@ ServiceHub is a full-stack smart service booking platform targeting production-q
 
 ## Decision
 - Use a **modular monolith** in a single Spring Boot 4.1.2 (Java 21) application organized by feature package under `com.servicehub.api`.
-- Keep the existing **React 19 + TypeScript 6 + Vite 8 + Tailwind CSS 3.4** SPA frontend (library-mode routing, no SSR rewrite).
+- Use the **React 19 + JavaScript (ES6+) and JSX + Vite 8 + Tailwind CSS 3.4** SPA frontend (library-mode routing, no SSR rewrite). The frontend language was changed to JavaScript in Phase 3.1 on 2026-12-23.
 - Use **PostgreSQL 17** with **Flyway** as the single source of truth (`spring.jpa.hibernate.ddl-auto=validate`).
 - Use native PostgreSQL for development and integration tests, with dedicated databases and login roles.
 

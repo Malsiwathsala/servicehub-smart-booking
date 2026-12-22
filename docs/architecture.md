@@ -4,7 +4,7 @@ ServiceHub is built as a **modular monolith** to keep domain boundaries crisp wh
 
 ## Technology Stack
 
-- **Frontend:** React 19, TypeScript 6, Vite 8, Tailwind CSS 3.4
+- **Frontend:** React 19, JavaScript (ES6+) and JSX, Vite 8, Tailwind CSS 3.4
 - **Backend:** Java 21, Spring Boot 4.1.2, Spring Web MVC, Spring Security 7, Spring Data JPA (Hibernate 7.4), Bean Validation
 - **Database:** PostgreSQL 17, Flyway 12.4
 - **Local Infrastructure:** Native PostgreSQL on port 5433

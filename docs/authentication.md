@@ -23,14 +23,14 @@ The profile contains id, email, displayName, role and createdAt. Login and refre
 
 Use the Vite proxy in development and a same-origin HTTPS reverse proxy in production. The React client should keep access tokens in component or application memory, use credentials: include for cookie requests, and fetch a CSRF token before authentication POST requests. For example, a client can use this function with form-supplied values:
 
-```typescript
-async function authPost(path: 'register' | 'login' | 'refresh' | 'logout', body?: object) {
+```javascript
+async function authPost(path, body) {
   const csrfResponse = await fetch('/api/auth/csrf', {
     credentials: 'include',
     cache: 'no-store',
   })
   if (!csrfResponse.ok) throw new Error('Unable to obtain CSRF token')
-  const csrf = await csrfResponse.json() as { headerName: string; token: string }
+  const csrf = await csrfResponse.json()
   return fetch('/api/auth/' + path, {
     method: 'POST',
     credentials: 'include',

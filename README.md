@@ -6,7 +6,7 @@ ServiceHub is a full-stack smart service booking platform designed to help custo
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Frontend | React, JavaScript, Vite, Tailwind CSS |
 | Backend | Java 21, Spring Boot, Maven, Spring Web MVC, Spring Security, Bean Validation |
 | Persistence | Spring Data JPA, PostgreSQL 17, Flyway |
 
@@ -120,6 +120,7 @@ Providers can maintain their profile and manage their services. Administrators m
 - Phase 1 database and backend foundation complete (commit e5148a9).
 - Phase 2 authentication and authorization API complete and merged (a41d3da).
 - Phase 3 provider profiles, service categories, management and discovery API implemented.
+- Phase 3.1 frontend migrated to JavaScript and JSX, using Vite for production builds.
 - React authentication and management screens, availability and bookings remain future work.
 
 ### Verify builds

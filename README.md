@@ -1,6 +1,6 @@
 ﻿# ServiceHub
 
-ServiceHub is a full-stack smart service booking platform designed to help customers discover services and schedule appointments with providers. The project includes the Serviva React client, native PostgreSQL backend foundation, authentication and authorization, provider profiles, service categories and public service discovery.
+ServiceHub is a full-stack smart service booking platform designed to help customers discover services and schedule appointments with providers. The project includes the Serviva React client, native PostgreSQL backend foundation, authentication and authorization, provider profiles, service categories, public service discovery, provider availability and appointment booking.
 
 ## Technology stack
 
@@ -115,13 +115,18 @@ Public registration supports CUSTOMER and PROVIDER roles. Login returns a 15-min
 
 Providers can maintain their profile and manage their services. Administrators manage categories, and public clients can browse active services and provider profiles with PostgreSQL search, filters, sorting and pagination. See [Service management API](docs/service-management.md) for endpoints, validation, authorization and category seeding.
 
+### Availability and bookings
+
+Providers configure weekly working periods, time zones and unavailability. Customers discover available appointment slots, create, cancel and reschedule bookings; providers manage confirmations, rejections, cancellations and completion. PostgreSQL exclusion constraints prevent overlapping active appointments. See [Booking engine](docs/booking-engine.md) for contracts, lifecycle and concurrency details.
+
 ### Development progress
 
 - Phase 1 database and backend foundation complete (commit e5148a9).
 - Phase 2 authentication and authorization API complete and merged (a41d3da).
 - Phase 3 provider profiles, service categories, management and discovery API implemented.
 - Phase 3.1 frontend migrated to JavaScript and JSX, using Vite for production builds.
-- React authentication and management screens, availability and bookings remain future work.
+- Phase 4 availability and booking engine implemented.
+- React authentication, management and booking screens remain future work.
 
 ### Verify builds
 

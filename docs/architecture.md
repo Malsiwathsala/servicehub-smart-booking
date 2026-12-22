@@ -21,8 +21,8 @@ All modules live under `com.servicehub.api`:
 | `user` | User accounts, roles, authenticated profile | Implemented (Phase 2) |
 | `provider` | Provider profiles and public profiles | Implemented (Phase 3) |
 | `catalog` | Categories, services management, keyword discovery/filtering | Implemented (Phase 3) |
-| `availability` | Weekly schedule rules, date exceptions, timezone-aware slot generation | Planned (Phase 4) |
-| `booking` | Booking lifecycle, state machine, history, idempotency, double-booking guard | Planned (Phase 4) |
+| `availability` | Weekly schedule rules, date exceptions, timezone-aware slot generation | Implemented (Phase 4) |
+| `booking` | Booking lifecycle, state machine, history, idempotency, double-booking guard | Implemented (Phase 4) |
 | `review` | Verified booking reviews, provider replies, rating aggregates | Planned (Phase 6) |
 | `notification` | In-app notifications and email adapter via `AFTER_COMMIT` events | Planned (Phase 6) |
 | `admin` | Category management in catalog (Phase 3), moderation and KPIs (Phase 5) | Partial (Phase 3) |
@@ -57,6 +57,12 @@ See [Authentication API](authentication.md) for operational details.
 The provider module exposes account-scoped profile DTOs to catalog. Catalog owns category and service JPA repositories. Management writes enforce JWT-derived ownership and retain archived services for future appointment references. The public read model uses parameterized PostgreSQL joins across service, category, profile and account status, with pg_trgm indexes for literal substring search. V3 seeds the initial seven active categories deterministically. Public and private DTOs expose only the fields required by their respective endpoints.
 
 See [Service management](service-management.md) for the API, visibility and lifecycle rules.
+
+## Availability and booking
+
+Availability owns local weekly periods, absolute exception intervals and on-demand UTC slot generation. Booking owns appointment snapshots, explicit status transitions, event history, idempotency and pending expiry. Both modules coordinate writes using the provider profile row lock. Booking also reads eligible service terms under shared locks and PostgreSQL independently excludes overlapping PENDING and CONFIRMED provider intervals using GiST. The existing Clock abstraction controls time-sensitive policies and deterministic tests.
+
+See [Booking engine](booking-engine.md) for endpoint contracts, timezone handling and concurrency details.
 
 ## Architecture Decision Records
 

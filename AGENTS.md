@@ -13,11 +13,18 @@
 
 Apply these rules to all future development tasks.
 
-- Never automatically stage, commit, or push changes.
+- Divide each development phase into small, logical implementation milestones.
+- Each milestone must represent a meaningful and independently reviewable change.
+- Do not implement an entire development phase before requesting a manual commit.
+- Keep each milestone in a consistent, buildable, and tested state.
+- Never automatically stage, commit, merge, or push changes.
 - Recommend commits only for meaningful, completed, and verified changes.
 - Run all relevant tests and builds before recommending a commit.
-- When a milestone is ready, provide a summary of changes, the files to stage, and a suggested commit message.
-- Wait for the user to manually stage and commit the changes.
+- After completing each milestone, provide a summary of changes, verification results, the files to stage, exact staging commands, and a natural English commit message.
+- Wait for the user to manually stage and commit the changes, and stop until the user confirms the manual commit is complete before implementing the next milestone.
 - Do not commit minor adjustments separately.
 - Never include secrets or environment credentials in Git.
-- Use descriptive Conventional Commit messages for recommendations.
+- Do not use Conventional Commit prefixes.
+- Do not create artificial commits merely to increase the commit count.
+- Update relevant documentation when necessary.
+- Preserve all existing Git history.

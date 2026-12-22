@@ -97,7 +97,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ProblemDetail handleUnexpected(Exception ex) {
-        log.error("Unhandled exception [requestId={}]", MDC.get(CorrelationIdFilter.MDC_KEY), ex);
+        log.error("Unhandled exception [requestId={}, type={}]",
+                MDC.get(CorrelationIdFilter.MDC_KEY), ex.getClass().getSimpleName());
         return problem(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "INTERNAL_ERROR",

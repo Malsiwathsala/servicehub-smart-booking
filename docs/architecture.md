@@ -65,6 +65,8 @@ Milestone 5.2 adds semantic light-theme tokens in `src/index.css` and the Tailwi
 
 Milestone 5.3 integrates `PublicHeader` and `PublicFooter` into `PublicLayout`. The sticky header uses guest navigation with active route states and a mobile disclosure below the `md` breakpoint. The disclosure closes on link selection, Escape, focus leaving the header or a change to desktop width. Public navigation focuses the main content after route changes; scroll padding accounts for the sticky header. The flex layout keeps the footer at the bottom on short pages while permitting normal scrolling on long pages. Footer links use only implemented routes. Dashboard layouts remain separate, and authentication state is deferred to milestone 5.5.
 
+Milestone 5.4 implements the home page as a composition of landing feature components in `src/features/landing/`. The hero submits a trimmed search to `/services?q=...`, category cards navigate with seeded `categoryId` values, and the provider CTA supplies `/register?role=PROVIDER`. These are navigation contracts for milestones 5.6 and 5.7. The home page uses static category presentation and a locally authored, lightweight SVG illustration while API-driven discovery and booking UI remain future work. See [landing page documentation](landing-page.md).
+
 ## Spring Profiles
 
 | Profile | Purpose |

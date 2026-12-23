@@ -69,7 +69,9 @@ Milestone 5.4 implements the home page as a composition of landing feature compo
 
 Milestone 5.7 connects the public services route to the catalog API. URL parameters hold committed search and filter state, while the server handles filtering, sorting, visibility and pagination. Reusable service cards and independent category/result request states render the public DTOs without requiring authentication. See [service discovery](service-discovery.md).
 
-Milestone 5.8 connects public service details and provider profiles to the catalog and provider APIs. The pages reuse public request cancellation, presentation utilities and ServiceCard. Provider profiles load a bounded six-service preview using the providerId discovery filter. The service booking summary remains disabled until availability and booking submission are connected. See [service details and provider profiles](service-details-and-provider-profiles.md).
+Milestone 5.8 connects public service details and provider profiles to the catalog and provider APIs. The pages reuse public request cancellation, presentation utilities and ServiceCard. Provider profiles load a bounded six-service preview using the providerId discovery filter. The service booking summary initially included a disabled booking action. See [service details and provider profiles](service-details-and-provider-profiles.md).
+
+Milestone 5.9 integrates appointment availability within the public service details page. The calendar discovers the backend scheduling timezone, maintains provider-local civil dates and consumes only the public slot response. Cancellable date requests and refresh reconciliation protect the in-memory slot selection. Booking creation remains a future milestone. See [appointment availability](appointment-availability.md).
 
 ## Spring Profiles
 

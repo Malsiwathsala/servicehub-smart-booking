@@ -29,6 +29,11 @@ function setup({ path = '/services/' + serviceId, serviceResponse, profileRespon
   const fetchImpl = vi.fn(async (url, options) => {
     const request = new URL(url)
     requests.push({ request, options })
+    if (request.pathname.endsWith('/availability')) return Response.json({
+      serviceId: request.pathname.split('/')[3], timeZone: 'UTC',
+      from: request.searchParams.get('from'), to: request.searchParams.get('to'),
+      intervalMinutes: 15, durationMinutes: 90, slots: [],
+    })
     if (request.pathname === '/api/services') return listingResponse ? listingResponse(request, options) : response([service], 8)
     if (request.pathname.startsWith('/api/services/')) {
       return serviceResponse ? serviceResponse(request, options) : Response.json(service)
@@ -61,7 +66,7 @@ function setup({ path = '/services/' + serviceId, serviceResponse, profileRespon
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('service details', () => {
-  it('loads the actual DTO, full description, price, duration, provider and disabled booking action', async () => {
+  it('loads the actual DTO, full description, price, duration, provider and read-only availability action', async () => {
     const { requests, fetchImpl } = setup()
     expect(screen.getByRole('status', { name: 'Loading service details' })).toBeTruthy()
     expect(await screen.findByRole('heading', { name: service.name, level: 1 })).toBeTruthy()
@@ -73,11 +78,12 @@ describe('service details', () => {
     expect(await screen.findByRole('link', { name: 'View provider profile' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: profile.businessName })).toBeTruthy()
     expect(screen.getByText(profile.description)).toBeTruthy()
-    const booking = screen.getByRole('button', { name: 'Book appointment' })
-    expect(booking.disabled).toBe(true)
-    expect(document.getElementById(booking.getAttribute('aria-describedby')).textContent).toContain('Online booking is not yet available')
-    fireEvent.click(booking)
-    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    const availability = screen.getByRole('link', { name: 'Check availability' })
+    expect(availability.getAttribute('href')).toBe('#appointment-availability')
+    expect(await screen.findByRole('heading', { name: 'Appointment availability' })).toBeTruthy()
+    expect(await screen.findByText('No available times')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Book appointment' })).toBeNull()
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
     expect(requests.every(({ options }) => options.method === 'GET' && options.credentials === 'omit' && !options.headers.has('Authorization'))).toBe(true)
   })
 

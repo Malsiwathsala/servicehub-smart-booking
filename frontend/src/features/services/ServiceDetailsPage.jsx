@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Building2, CalendarDays, Clock3, MapPin } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { Button, ErrorState, Skeleton } from '@/components/ui'
+import AppointmentAvailability from '@/features/availability/AppointmentAvailability'
 import CatalogBreadcrumbs from './CatalogBreadcrumbs'
 import { PublicResourceFailure, PublicResourceSkeleton } from './PublicResourceState'
 import { formatDuration, formatPrice, serviceCategoryIcon, serviceLocation } from './servicePresentation'
@@ -19,8 +20,8 @@ function BookingSummary({ service }) {
         {duration && <div className="flex items-center justify-between gap-3"><dt className="flex items-center gap-2 text-muted"><Clock3 className="h-4 w-4" aria-hidden="true" />Duration</dt><dd className="font-semibold">{duration}</dd></div>}
         {location && <div className="flex items-start justify-between gap-3"><dt className="flex shrink-0 items-center gap-2 text-muted"><MapPin className="h-4 w-4" aria-hidden="true" />Location</dt><dd className="min-w-0 break-words text-right font-semibold">{location}</dd></div>}
       </dl>
-      <Button disabled leadingIcon={CalendarDays} size="lg" className="w-full" aria-describedby="booking-unavailable">Book appointment</Button>
-      <p id="booking-unavailable" className="type-secondary">Online booking is not yet available. Appointment availability and provider confirmation will be connected in upcoming milestones.</p>
+      <a href="#appointment-availability" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-primary px-4 py-3 text-center font-semibold text-surface hover:bg-primary-hover"><CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />Check availability</a>
+      <p className="type-secondary">Explore appointment times. Selecting a time does not reserve capacity.</p>
     </aside>
   )
 }
@@ -90,6 +91,7 @@ export default function ServiceDetailsPage() {
         {service.providerId && <ProviderSummary key={service.providerId} providerId={service.providerId} providerName={service.providerName} />}
 
       </div>
+      <AppointmentAvailability key={service.id + ':' + service.providerId} service={service} />
       <Link to="/services" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to services</Link>
     </section>
   )

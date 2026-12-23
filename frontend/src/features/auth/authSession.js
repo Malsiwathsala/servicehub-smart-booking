@@ -46,7 +46,7 @@ export function createAuthSession(options = {}) {
 
   const api = createApiClient({
     ...options,
-    getSession: () => ({ token, generation }),
+    getSession: () => ({ token, generation, userId: state.user?.id }),
     invalidateSession: current => {
       if (current.generation === generation && current.token === token) {
         token = null
@@ -130,6 +130,14 @@ export function createAuthSession(options = {}) {
     }
   }
 
+  function requireReauthentication(expectedUserId) {
+    if (state.user?.id !== expectedUserId) return
+    initialized = true
+    ++generation
+    token = null
+    publish({ status: 'unauthenticated', user: null, error: null })
+  }
+
   function logout() {
     if (logoutFlight) return logoutFlight
     initialized = true
@@ -158,7 +166,7 @@ export function createAuthSession(options = {}) {
   }
 
   return {
-    api, initialize, restore, login, logout, getCurrentUser,
+    api, initialize, restore, login, logout, getCurrentUser, requireReauthentication,
     register: details => cookiePost('register', details),
     getSnapshot: () => state,
     subscribe: listener => {

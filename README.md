@@ -131,7 +131,7 @@ The frontend discovery page uses public category and service endpoints, shareabl
 
 ### Availability and bookings
 
-Providers configure weekly working periods, time zones and unavailability. Customers discover available appointment slots, create, cancel and reschedule bookings; providers manage confirmations, rejections, cancellations and completion. PostgreSQL exclusion constraints prevent overlapping active appointments. See [Booking engine](docs/booking-engine.md) for contracts, lifecycle and concurrency details. The frontend service details page now includes a public read-only appointment calendar. See [appointment availability](docs/appointment-availability.md).
+Providers configure weekly working periods, time zones and unavailability. Customers discover available appointment slots, create, cancel and reschedule bookings; providers manage confirmations, rejections, cancellations and completion. PostgreSQL exclusion constraints prevent overlapping active appointments. See [Booking engine](docs/booking-engine.md) for contracts, lifecycle and concurrency details. The frontend service details page now includes a public read-only appointment calendar. See [appointment availability](docs/appointment-availability.md). Customers can review and submit appointment requests with idempotency and recover verified booking results. See [appointment booking flow](docs/appointment-booking-flow.md).
 
 ### Development progress
 
@@ -149,6 +149,7 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 5.7 public service discovery, server-side search, filters, sorting and pagination implemented.
 - Phase 5.8 public service details and provider profiles, bounded provider service previews and booking preparation implemented.
 - Phase 5.9 public appointment availability calendar, provider-timezone slot selection and refresh implemented.
+- Phase 5.10 customer appointment review, authorized booking submission, idempotent recovery and owner-scoped booking result implemented.
 - Customer, provider and administrator management and booking screens remain future work.
 
 ### Verify builds

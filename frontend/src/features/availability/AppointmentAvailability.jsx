@@ -1,8 +1,9 @@
+import { useEffect } from 'react'
 import { CalendarDays, Check, Clock3, RefreshCw } from 'lucide-react'
 import { Alert, Button, EmptyState, ErrorState, Skeleton } from '@/components/ui'
 import { formatDuration, formatPrice } from '@/features/services/servicePresentation'
 import useDiscoveryResource from '@/features/services/useDiscoveryResource'
-import { loadInitialAvailability } from './availabilityApi'
+import { loadPageAvailability } from './availabilityApi'
 import { formatCalendarDate, formatSlotRange } from './appointmentDateUtils'
 import AppointmentCalendar from './AppointmentCalendar'
 import useAppointmentAvailability from './useAppointmentAvailability'
@@ -22,7 +23,7 @@ function SlotLoading() {
   )
 }
 
-function AppointmentSelectionSummary({ service, selection }) {
+function AppointmentSelectionSummary({ service, selection, onContinue, bookingRole }) {
   if (!selection) return null
   const price = formatPrice(service.price, service.currency)
   return (
@@ -41,11 +42,14 @@ function AppointmentSelectionSummary({ service, selection }) {
         {price && <div><dt className="text-muted">Service price</dt><dd className="font-semibold">{price}</dd></div>}
       </dl>
       <p role="status" className="text-sm leading-6 text-secondary">Selecting a time does not create a booking or reserve capacity. Availability will be checked again when a booking is submitted.</p>
+      {onContinue && (bookingRole && bookingRole !== 'CUSTOMER'
+        ? <Alert variant="info">Only customer accounts can request appointments. Sign in with a customer account to continue.</Alert>
+        : <Button onClick={() => onContinue(selection)} size="lg">Continue to review</Button>)}
     </section>
   )
 }
 
-function AvailabilitySelector({ service, initial }) {
+function AvailabilitySelector({ service, initial, onContinue, bookingRole }) {
   const availability = useAppointmentAvailability(service, initial)
   const { date, month, today, timeZone, slots, status, error, selection, notice } = availability
   return (
@@ -82,22 +86,29 @@ function AvailabilitySelector({ service, initial }) {
             </>)}
         </div>
       </div>
-      <AppointmentSelectionSummary service={service} selection={selection} />
+      <AppointmentSelectionSummary service={service} selection={selection} onContinue={onContinue} bookingRole={bookingRole} />
     </>
   )
 }
 
-export default function AppointmentAvailability({ service }) {
-  const initial = useDiscoveryResource(service.id, loadInitialAvailability)
+export default function AppointmentAvailability({ service, requestedDate, onContinue, bookingRole }) {
+  const initial = useDiscoveryResource(JSON.stringify([service.id, requestedDate || null]), loadPageAvailability)
+  useEffect(() => {
+    if (initial.status === 'success' && requestedDate && window.location.hash === '#appointment-availability') {
+      const target = document.getElementById('availability-heading')
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'start' })
+    }
+  }, [initial.status, requestedDate])
   return (
     <section id="appointment-availability" aria-labelledby="availability-heading" className="space-y-5 scroll-mt-24 rounded-panel border border-line bg-surface p-3 sm:p-6">
       <div className="space-y-2">
-        <h2 id="availability-heading" className="type-page">Appointment availability</h2>
+        <h2 id="availability-heading" tabIndex={-1} className="type-page">Appointment availability</h2>
         <p className="type-secondary">Choose a date and select a suitable appointment time.</p>
       </div>
       {initial.status === 'loading' && <SlotLoading />}
       {initial.status === 'error' && <AvailabilityError error={initial.error} retry={initial.retry} />}
-      {initial.status === 'success' && <AvailabilitySelector service={service} initial={initial.data} />}
+      {initial.status === 'success' && <AvailabilitySelector key={JSON.stringify([service.id, requestedDate])} service={service} initial={initial.data} onContinue={onContinue} bookingRole={bookingRole} />}
     </section>
   )
 }

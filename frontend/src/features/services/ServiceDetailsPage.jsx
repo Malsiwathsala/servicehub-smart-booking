@@ -1,6 +1,9 @@
 import { ArrowLeft, ArrowRight, Building2, CalendarDays, Clock3, MapPin } from 'lucide-react'
-import { Link, useParams } from 'react-router'
-import { Button, ErrorState, Skeleton } from '@/components/ui'
+import { useEffect, useState } from 'react'
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router'
+import { Alert, Button, ErrorState, Skeleton } from '@/components/ui'
+import { useAuth } from '@/features/auth/AuthContext'
+import { startBookingDraft } from '@/features/bookings/bookingFlowStore'
 import AppointmentAvailability from '@/features/availability/AppointmentAvailability'
 import CatalogBreadcrumbs from './CatalogBreadcrumbs'
 import { PublicResourceFailure, PublicResourceSkeleton } from './PublicResourceState'
@@ -57,6 +60,20 @@ function ProviderSummary({ providerId, providerName }) {
 
 export default function ServiceDetailsPage() {
   const { serviceId } = useParams()
+  const auth = useAuth()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const [bookingError, setBookingError] = useState(null)
+  useEffect(() => { setBookingError(null) }, [serviceId])
+  function continueBooking(selection) {
+    if (auth.status === 'initializing' || (auth.status === 'authenticated' && auth.role !== 'CUSTOMER')) return
+    try {
+      startBookingDraft(service, selection, auth.status === 'authenticated' ? auth.user.id : null)
+      navigate('/customer/booking/review')
+    } catch (error) {
+      setBookingError(error.code === 'UNRESOLVED_BOOKING' ? 'unresolved' : 'storage')
+    }
+  }
   const resource = useDiscoveryResource(serviceId, loadServiceDetails)
   if (resource.status === 'loading') return <PublicResourceSkeleton label="Loading service details" service />
   if (resource.status === 'error') return <PublicResourceFailure kind="Service" resource={resource} />
@@ -91,7 +108,8 @@ export default function ServiceDetailsPage() {
         {service.providerId && <ProviderSummary key={service.providerId} providerId={service.providerId} providerName={service.providerName} />}
 
       </div>
-      <AppointmentAvailability key={service.id + ':' + service.providerId} service={service} />
+            {bookingError && <Alert variant="error">{bookingError === 'unresolved' ? <>A previous appointment request needs recovery. <Link to="/customer/booking/review" className="font-semibold underline">Recover request</Link>.</> : 'Unable to save the appointment selection. Refresh your availability or allow temporary browser storage.'}</Alert>}
+      <AppointmentAvailability key={service.id + ':' + service.providerId} service={service} requestedDate={params.get('date')} onContinue={auth.status === 'initializing' ? undefined : continueBooking} bookingRole={auth.role} />
       <Link to="/services" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to services</Link>
     </section>
   )

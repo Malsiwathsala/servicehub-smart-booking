@@ -65,3 +65,11 @@ export function loadSelectedDay(key, signal) {
   const [serviceId, date] = JSON.parse(key)
   return getAvailability(serviceId, date, date, signal)
 }
+
+export async function loadPageAvailability(key, signal) {
+  const [serviceId, requestedDate] = JSON.parse(key)
+  if (!isCalendarDate(requestedDate)) return loadInitialAvailability(serviceId, signal)
+  const initial = await getAvailability(serviceId, requestedDate, requestedDate, signal)
+  const today = dateInTimeZone(Date.now(), initial.timeZone)
+  return requestedDate < today ? getAvailability(serviceId, today, today, signal) : initial
+}

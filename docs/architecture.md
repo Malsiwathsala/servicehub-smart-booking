@@ -71,7 +71,9 @@ Milestone 5.7 connects the public services route to the catalog API. URL paramet
 
 Milestone 5.8 connects public service details and provider profiles to the catalog and provider APIs. The pages reuse public request cancellation, presentation utilities and ServiceCard. Provider profiles load a bounded six-service preview using the providerId discovery filter. The service booking summary initially included a disabled booking action. See [service details and provider profiles](service-details-and-provider-profiles.md).
 
-Milestone 5.9 integrates appointment availability within the public service details page. The calendar discovers the backend scheduling timezone, maintains provider-local civil dates and consumes only the public slot response. Cancellable date requests and refresh reconciliation protect the in-memory slot selection. Booking creation remains a future milestone. See [appointment availability](appointment-availability.md).
+Milestone 5.9 integrates appointment availability within the public service details page. The calendar discovers the backend scheduling timezone, maintains provider-local civil dates and consumes only the public slot response. Cancellable date requests and refresh reconciliation protect the in-memory slot selection. Booking creation is connected in milestone 5.10. See [appointment availability](appointment-availability.md).
+
+Milestone 5.10 adds customer-guarded booking review and result routes within the public layout. A versioned tab-scoped draft stores public slot and service context. Revalidation, explicit idempotent submission and owner-scoped result retrieval use the shared API client. See [appointment booking flow](appointment-booking-flow.md).
 
 ## Spring Profiles
 

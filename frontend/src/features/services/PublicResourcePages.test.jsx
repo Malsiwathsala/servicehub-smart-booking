@@ -3,9 +3,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import ServiceDetailsPage from './ServiceDetailsPage'
+import { AuthProvider } from '@/features/auth/AuthContext'
 import ProviderDetailsPage from './ProviderDetailsPage'
 import { formatDuration, formatPrice } from './servicePresentation'
 
+const guest = { status: 'unauthenticated', user: null }
 const serviceId = '00000000-0000-4000-8000-000000000010'
 const otherServiceId = '00000000-0000-4000-8000-000000000011'
 const providerId = '00000000-0000-4000-8000-000000000020'
@@ -49,6 +51,7 @@ function setup({ path = '/services/' + serviceId, serviceResponse, profileRespon
   }
   render(
     <StrictMode>
+      <AuthProvider session={{ subscribe: () => () => {}, getSnapshot: () => guest, initialize: () => Promise.resolve(null) }}>
       <MemoryRouter initialEntries={[path]}>
         <Link to={'/services/' + otherServiceId}>Other service fixture</Link>
         <Link to={'/providers/' + otherProviderId}>Other provider fixture</Link>
@@ -58,6 +61,7 @@ function setup({ path = '/services/' + serviceId, serviceResponse, profileRespon
           <Route path="/services" element={<Browse />} />
         </Routes>
       </MemoryRouter>
+      </AuthProvider>
     </StrictMode>
   )
   return { requests, fetchImpl }

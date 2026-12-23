@@ -6,7 +6,7 @@ The Serviva frontend uses native Fetch, React Context and an in-memory session c
 
 Import the configured `api` from `@/features/auth/authSession`. Methods `get`, `post`, `put`, `patch` and `delete` accept a relative endpoint and options such as `query`, `body`, `signal` and `auth: true`. The base URL defaults to `/api`; paths may include that prefix once. Requests reject absolute URLs, traversal and redirects. Cookies are included only for designated authentication endpoints; authenticated business requests use bearer tokens.
 
-Errors expose a kind (HTTP, network, cancelled or protocol), HTTP status, backend code, validation fields and request ID when available. Display generic HTTP messages for server errors; do not log request bodies, tokens or cookies. Only authenticated GET requests outside the authentication API are eligible for a single replay after a 401. Mutations and 403 responses are never automatically replayed.
+Errors expose a kind (HTTP, network, cancelled or protocol), HTTP status, backend code, validation fields and request ID when available. Display generic HTTP messages for server errors; do not log request bodies, tokens or cookies. Only authenticated GET requests outside the authentication API are eligible for a single replay after a 401. Mutations and 403 responses are never automatically replayed. For appointment submission the shared client supports Idempotency-Key and expectedUserId; a changed authenticated account prevents dispatch.
 
 ## Session lifecycle
 
@@ -25,6 +25,8 @@ Phase 5.6 implements the login and registration routes through a shared AuthLayo
 Public registration exposes CUSTOMER and PROVIDER only. The /register?role=PROVIDER landing-page contract preselects the provider option; all unsupported preferences default to CUSTOMER. Successful registration navigates to login with a success notice, because the server does not establish a session or verify email ownership. Providers still need to create a provider profile through future onboarding.
 
 After login or session restoration, the verified role selects the corresponding workspace. A return destination is revalidated and must be within the user's own workspace. Public authentication pages wait for session initialization. The forms prevent simultaneous submissions, discard stale component updates, and never persist credentials. Normalized validation errors, duplicate email, generic invalid credentials, CSRF, network and server errors have accessible feedback. Rate limiting displays the backend's 15-minute guidance, or disables resubmission for Retry-After when the header is present. Failed submissions are never automatically retried.
+
+Phase 5.10 uses the CUSTOMER guard for /customer/booking/review and /customer/booking/result/:bookingId. The review return destination is validated by the existing workspace rules. A booking POST returning 401 clears the in-memory authenticated state and requires explicit login and retry with the original customer and attempt key. See [appointment booking flow](appointment-booking-flow.md).
 
 Password recovery, email verification and provider onboarding remain future work.
 

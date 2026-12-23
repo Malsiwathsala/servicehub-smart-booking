@@ -4,6 +4,8 @@ import DashboardLayout from '@/layouts/DashboardLayout'
 import HomePage from '@/pages/HomePage'
 import { ForbiddenPage, NotFoundPage, RouteErrorPage } from '@/pages/SystemPages'
 import { LoginPage, RegisterPage } from '@/features/auth/AuthPages'
+import BookingReviewPage from '@/features/bookings/BookingReviewPage'
+import BookingResultPage from '@/features/bookings/BookingResultPage'
 import { ServicesPage, ServiceDetailsPage, ProviderDetailsPage } from '@/features/services/ServicePages'
 import CustomerDashboardPage from '@/features/customer/CustomerDashboardPage'
 import {
@@ -52,6 +54,10 @@ export const router = createBrowserRouter(
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="403" element={<ForbiddenPage />} />
+        <Route element={<RequireRole role="CUSTOMER" />}>
+          <Route path="customer/booking/review" element={<BookingReviewPage />} />
+          <Route path="customer/booking/result/:bookingId" element={<BookingResultPage />} />
+        </Route>
         {import.meta.env.DEV && (
           <Route
             path="design-system"

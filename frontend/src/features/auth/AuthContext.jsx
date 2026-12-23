@@ -17,6 +17,7 @@ export function AuthProvider({ children, session = authSession }) {
       logout: session.logout,
       restore: session.restore,
       getCurrentUser: session.getCurrentUser,
+      requireReauthentication: session.requireReauthentication,
     }}>
       {children}
     </AuthContext.Provider>

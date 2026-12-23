@@ -69,7 +69,7 @@ export function createApiClient({
   refreshSession,
   invalidateSession,
 } = {}) {
-  async function request(method, path, { query, body, signal, auth = false, csrf, cookie = false } = {}) {
+  async function request(method, path, { query, body, signal, auth = false, csrf, cookie = false, expectedUserId, idempotencyKey } = {}) {
     const { url, relative } = endpoint(baseUrl, path, query)
     const authEndpoint = relative.startsWith('auth/')
     const cookieEndpoint = (method === 'GET' && relative === 'auth/csrf') ||
@@ -78,11 +78,19 @@ export function createApiClient({
       throw new ApiError('protocol', 'Invalid authentication request.')
     }
     const original = auth ? getSession() : {}
+    if (expectedUserId !== undefined && (!auth || original.userId !== expectedUserId || !original.token)) {
+      throw new ApiError('cancelled', 'The authenticated account changed.', { code: 'ACCOUNT_CHANGED' })
+    }
+    if (idempotencyKey !== undefined &&
+        (!auth || method !== 'POST' || typeof idempotencyKey !== 'string' || !/^[A-Za-z0-9._:-]{1,100}$/.test(idempotencyKey))) {
+      throw new ApiError('protocol', 'Invalid idempotency key.')
+    }
     async function send(token) {
       if (signal?.aborted) throw new ApiError('cancelled', 'Request cancelled.')
       const headers = new Headers({ Accept: 'application/json' })
       if (body !== undefined) headers.set('Content-Type', 'application/json')
       if (token) headers.set('Authorization', 'Bearer ' + token)
+      if (idempotencyKey !== undefined) headers.set('Idempotency-Key', idempotencyKey)
       if (cookie && csrf) headers.set(csrf.headerName, csrf.token)
       let response, data
       try {
@@ -116,7 +124,8 @@ export function createApiClient({
       if (signal?.aborted) throw new ApiError('cancelled', 'Request cancelled.')
       const token = await waitForRefresh(refreshSession(original), signal)
       const current = getSession()
-      if (current.generation !== original.generation || current.token !== token) {
+      if (current.generation !== original.generation || current.token !== token ||
+          (expectedUserId !== undefined && current.userId !== expectedUserId)) {
         throw new ApiError('cancelled', 'Session changed.')
       }
       try {

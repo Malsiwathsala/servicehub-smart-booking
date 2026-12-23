@@ -30,7 +30,7 @@ The shared request hook aborts obsolete requests and guards against stale respon
 
 ## Booking preparation
 
-BookingSummary displays the real service price, duration and location. Phase 5.9 connects the Check availability action to the public calendar using GET /api/services/{id}/availability and the service UUID. See [appointment availability](appointment-availability.md). Phase 5.10 will use a selected eligible slot and the authenticated CUSTOMER session to submit a booking via the existing booking API. The backend controls slot validity, idempotency and the PENDING-to-CONFIRMED provider workflow. The current pages retrieve available slots without reserving capacity or submitting booking mutations.
+BookingSummary displays the real service price, duration and location. Phase 5.9 connects the Check availability action to the public calendar using GET /api/services/{id}/availability and the service UUID. See [appointment availability](appointment-availability.md). Phase 5.10 connects the selected slot to customer review and explicit submission via the existing booking API. See [appointment booking flow](appointment-booking-flow.md). The backend controls slot validity, idempotency and the PENDING-to-CONFIRMED provider workflow. The calendar retrieves available slots without reserving capacity. Only explicit submission from customer review creates a booking.
 
 ## Verification
 

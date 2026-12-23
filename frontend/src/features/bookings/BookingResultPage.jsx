@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link, useParams } from 'react-router'
 import { Alert, Badge, Button, Spinner } from '@/components/ui'
 import { useAuth } from '@/features/auth/AuthContext'
@@ -28,6 +29,11 @@ async function loadResultZone(key, signal) {
 }
 
 function BookingResultDetails({ booking, ownerId }) {
+  const heading = useRef(null)
+  useEffect(() => {
+    const focused = document.activeElement
+    if (focused === document.body || focused?.id === 'main-content') heading.current?.focus()
+  }, [booking.id])
   const context = storedContext(booking, ownerId)
   const provider = useDiscoveryResource(booking.providerId, loadProviderProfile)
   const zone = useDiscoveryResource(context ? null : JSON.stringify([booking.serviceId, booking.startsAt]), loadResultZone)
@@ -43,7 +49,7 @@ function BookingResultDetails({ booking, ownerId }) {
     <section className="mx-auto max-w-5xl space-y-6">
       <div className="space-y-3 rounded-panel border border-line bg-surface p-5 sm:p-8">
         <Badge variant={status.variant}>{status.label}</Badge>
-        <h1 className="type-page">{booking.status === 'PENDING' ? 'Appointment request received' : 'Appointment booking details'}</h1>
+        <h1 ref={heading} tabIndex={-1} className="type-page">{booking.status === 'PENDING' ? 'Appointment request received' : 'Appointment booking details'}</h1>
         <p className="type-body text-muted">{status.description}</p>
         <div><p className="type-secondary">Booking reference</p><p className="break-all text-sm font-semibold">{booking.id}</p></div>
         {booking.status === 'PENDING' && booking.pendingExpiresAt && Number.isFinite(Date.parse(booking.pendingExpiresAt)) && (

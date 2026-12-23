@@ -217,7 +217,7 @@ function FeedbackPreview() {
             </div>
           </Card>
           <Card header={<h3 className="type-card">Skeleton</h3>}>
-            <div aria-busy="true" aria-label="Loading sample content" className="space-y-3">
+            <div role="status" aria-label="Loading sample content" className="space-y-3">
               <Skeleton className="h-12 w-12 rounded-panel" />
               <Skeleton className="w-3/4" />
               <Skeleton className="w-1/2" />

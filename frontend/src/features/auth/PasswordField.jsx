@@ -14,7 +14,6 @@ export default function PasswordField({ label, error, helperText, disabled, ...p
             variant="ghost"
             className="absolute inset-y-0 right-0 min-w-11 px-2"
             aria-label={(visible ? 'Hide ' : 'Show ') + label.toLowerCase()}
-            aria-pressed={visible}
             disabled={disabled}
             onClick={() => setVisible(previous => !previous)}
           >

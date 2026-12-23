@@ -98,6 +98,17 @@ describe('service discovery', () => {
     await waitFor(() => expect(last().has('q')).toBe(false))
   })
 
+  it('keeps the search control focused while URL results update', async () => {
+    const { last } = setup()
+    await loaded()
+    const search = screen.getByRole('searchbox')
+    search.focus()
+    fireEvent.change(search, { target: { value: 'cleaning' } })
+    fireEvent.submit(screen.getByRole('form', { name: 'Search services' }))
+    await waitFor(() => expect(last().get('q')).toBe('cleaning'))
+    expect(document.activeElement).toBe(search)
+  })
+
   it('combines category, location, currency, price and search and sorts on the server', async () => {
     const { last } = setup({ path: '/services?q=clean&page=1', services: request => page([service], Number(request.searchParams.get('page')), 30) })
     await loaded()
@@ -122,6 +133,10 @@ describe('service discovery', () => {
     fireEvent.change(screen.getByLabelText('Maximum price'), { target: { value: '10' } })
     fireEvent.click(screen.getByRole('button', { name: 'Apply filters' }))
     expect(await screen.findByText('Maximum price must be at least the minimum price.')).toBeTruthy()
+    const maxPrice = screen.getByLabelText('Maximum price')
+    expect(document.activeElement).toBe(maxPrice)
+    expect(maxPrice.getAttribute('aria-invalid')).toBe('true')
+    expect(document.getElementById(maxPrice.getAttribute('aria-describedby')).textContent).toContain('Maximum price must be at least the minimum price.')
     expect(serviceRequests()).toHaveLength(1)
   })
 

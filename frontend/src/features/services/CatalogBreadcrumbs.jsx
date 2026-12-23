@@ -10,9 +10,9 @@ export default function CatalogBreadcrumbs({ current }) {
           <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           <Link to="/services" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">Services</Link>
         </li>
-        <li aria-current="page" className="flex min-w-0 items-center gap-2">
+        <li aria-current="page" className="flex min-w-0 max-w-full items-center gap-2">
           <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="break-words text-foreground">{current}</span>
+          <span className="min-w-0 break-words text-foreground">{current}</span>
         </li>
       </ol>
     </nav>

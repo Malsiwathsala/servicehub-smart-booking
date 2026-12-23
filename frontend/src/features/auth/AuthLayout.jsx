@@ -6,7 +6,7 @@ export default function AuthLayout({ title, description, children }) {
       <div className="hidden flex-col justify-center gap-10 bg-primary-light p-10 lg:flex">
         <div className="space-y-4">
           <span className="text-xl font-bold text-primary">Serviva</span>
-          <h2 className="text-3xl font-semibold leading-tight text-secondary">Better services.<br />Easier life.</h2>
+          <p className="text-3xl font-semibold leading-tight text-secondary">Better services.<br />Easier life.</p>
           <p className="type-body text-muted">Discover local services, arrange appointments and manage your schedule in one place.</p>
         </div>
         <img src={illustration} alt="" className="w-full" />

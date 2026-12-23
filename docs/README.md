@@ -13,3 +13,4 @@
 - [Service details and provider profiles](service-details-and-provider-profiles.md) documents public resource pages, provider service previews and booking preparation.
 - [Appointment availability](appointment-availability.md) documents the read-only calendar, timezone handling, slot selection and refresh.
 - [Appointment booking flow](appointment-booking-flow.md) documents customer review, booking submission, recovery and owner-scoped results.
+- [Frontend quality and accessibility](frontend-quality-and-accessibility.md) records the Phase 5.11 audit, fixes, measurements and remaining verification scope.

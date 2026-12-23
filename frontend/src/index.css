@@ -42,10 +42,11 @@
 
   body {
     @apply min-h-screen bg-canvas font-sans text-foreground antialiased;
+    overflow-wrap: anywhere;
   }
 
   html:has(.public-header) {
-    @apply scroll-pt-20 md:scroll-pt-24;
+    @apply scroll-pt-20 lg:scroll-pt-24;
   }
 
   :focus-visible {
@@ -55,6 +56,13 @@
 
   dialog::backdrop {
     background-color: var(--color-overlay);
+  }
+}
+
+/* Let short landscape viewports scroll the header out of the way. */
+@media (max-height: 480px) {
+  .public-header {
+    position: static;
   }
 }
 

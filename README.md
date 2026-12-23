@@ -150,6 +150,7 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 5.8 public service details and provider profiles, bounded provider service previews and booking preparation implemented.
 - Phase 5.9 public appointment availability calendar, provider-timezone slot selection and refresh implemented.
 - Phase 5.10 customer appointment review, authorized booking submission, idempotent recovery and owner-scoped booking result implemented.
+- Phase 5.11 responsive and accessibility improvements, route-level code splitting and browser quality audit. See [frontend quality and accessibility](docs/frontend-quality-and-accessibility.md).
 - Customer, provider and administrator management and booking screens remain future work.
 
 ### Verify builds

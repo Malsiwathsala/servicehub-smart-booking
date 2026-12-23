@@ -32,6 +32,8 @@ The response normalizer verifies the echoed service and range, timezone, interva
 
 Loading skeletons, a date-selection empty state, an empty available-times state and retryable errors use the existing design system. Retry preserves the requested date. Slot buttons expose aria-pressed and include their provider-local start/end times. The responsive calendar and slot panel use the same controls at mobile and desktop widths.
 
+Phase 5.11 adds full weekday names for assistive technologies and a single time-slot tab stop. Arrow keys and Home/End move slot focus, Enter or Space selects the focused slot, and Tab leaves the group. Returning to the calendar after booking conflict focuses the availability heading while the request is loading, avoiding late focus jumps when the slots arrive. See [frontend quality and accessibility](frontend-quality-and-accessibility.md).
+
 ## Phase 5.10 integration boundary
 
 The hook exposes a selection object containing serviceId, providerId, date, startsAt, endsAt, timeZone and durationMinutes. The summary reads the current service DTO for the displayed name, provider and price. Phase 5.10 consumes these exact timestamps and service UUID through Continue to review, without parsing display strings. See [appointment booking flow](appointment-booking-flow.md). Selection remains in memory while choosing a date and time. Continuing stores a temporary non-sensitive draft, routes through the CUSTOMER guard, and requires revalidation and explicit submission.

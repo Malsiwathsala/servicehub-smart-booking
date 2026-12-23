@@ -16,7 +16,7 @@ function BookingSummary({ service }) {
   const duration = formatDuration(service.durationMinutes)
   const location = serviceLocation(service)
   return (
-    <aside aria-labelledby="booking-summary-heading" className="space-y-5 rounded-panel border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+    <aside aria-labelledby="booking-summary-heading" className="min-w-0 space-y-5 rounded-panel border border-line bg-surface p-5 sm:p-6 lg:sticky lg:top-28 lg:col-start-2 lg:row-start-1 lg:row-span-2">
       <h2 id="booking-summary-heading" className="type-section">Booking summary</h2>
       {price && <div><p className="type-caption">Service price</p><p className="break-words text-3xl font-semibold tracking-tight text-secondary">{price}</p></div>}
       <dl className="space-y-3 border-y border-line py-4 text-sm">
@@ -97,8 +97,8 @@ export default function ServiceDetailsPage() {
           </div>
           <div className="space-y-6 p-5 sm:p-8">
             <dl className="grid gap-4 sm:grid-cols-2">
-              {duration && <div className="flex items-start gap-3"><Clock3 className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><div><dt className="type-caption">Duration</dt><dd className="font-semibold">{duration}</dd></div></div>}
-              {location && <div className="flex items-start gap-3"><MapPin className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0"><dt className="type-caption">Service location</dt><dd className="break-words font-semibold">{location}</dd></div></div>}
+              {duration && <div><dt className="type-caption flex items-center gap-2"><Clock3 className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />Duration</dt><dd className="ml-7 font-semibold">{duration}</dd></div>}
+              {location && <div className="min-w-0"><dt className="type-caption flex items-center gap-2"><MapPin className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />Service location</dt><dd className="ml-7 break-words font-semibold">{location}</dd></div>}
               {delivery && <div><dt className="type-caption">Delivery mode</dt><dd className="font-semibold">{delivery}</dd></div>}
             </dl>
             {service.description && <div className="space-y-3 border-t border-line pt-5"><h2 className="type-section">About this service</h2><p className="whitespace-pre-line break-words text-base leading-7 text-muted">{service.description}</p></div>}

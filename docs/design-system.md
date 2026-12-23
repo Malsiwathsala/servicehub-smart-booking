@@ -155,7 +155,7 @@ function Example() {
 }
 ```
 
-Keep the controlled Dialog mounted while toggling open. The native dialog top layer makes the background inert, manages keyboard focus and restores focus when closed. Escape and the accessible close button request open=false. Container accepts content (default) or reading size and an optional semantic element via as. SectionHeading accepts title, description and optional action; choose the heading element using as when appropriate. Divider renders a semantic horizontal rule.
+Keep the controlled Dialog mounted while toggling open. The native dialog top layer makes the background inert, manages keyboard focus and restores focus when closed. Tab and Shift+Tab wrap between the first and last visible enabled modal controls. Escape and the accessible close button request open=false. Container accepts content (default) or reading size and an optional semantic element via as. SectionHeading accepts title, description and optional action; choose the heading element using as when appropriate. Divider renders a semantic horizontal rule.
 
 ## Accessibility and verification
 
@@ -164,3 +164,5 @@ Use semantic HTML headings, native form controls, visible focus indicators, text
 Follow [WCAG 2.2](https://www.w3.org/TR/WCAG22/), including normal text contrast, component contrast, visible focus and target size requirements. Test keyboard navigation, native dialog focus restoration, accessible names, reduced-motion styling and reflow at mobile, tablet and desktop sizes. Automated/browser checks support verification but do not establish complete WCAG compliance; full assistive-technology testing remains necessary as real screens are implemented.
 
 Run npm ci and npm run build from frontend. Check the development showcase, verify existing routes and confirm that /design-system resolves to the 404 page under npm run preview. The frontend uses no third-party runtime font requests.
+
+Phase 5.11 adds skip-to-main navigation, narrower mobile padding, long-text wrapping and semantic definition-list groups. Important controls retain native keyboard and focus behavior. Run npm test for axe-core semantic regressions and consult [the rendered-page quality audit](frontend-quality-and-accessibility.md) for contrast, responsive and browser coverage.

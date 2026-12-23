@@ -18,12 +18,14 @@ function readFlowState() {
 }
 
 function ReviewMessage({ title, children, selection, onChange }) {
+  const heading = useRef(null)
+  useEffect(() => { heading.current?.focus() }, [title])
   return (
     <section className="mx-auto max-w-reading space-y-5 rounded-panel border border-line bg-surface p-5 sm:p-8">
-      <h1 className="type-page">{title}</h1>
+      <h1 className="type-page" tabIndex={-1} ref={heading}>{title}</h1>
       <p className="type-body text-muted">{children}</p>
-      {selection ? <Link className={browseClass} to={changePath(selection)} onClick={onChange}>Choose another appointment time</Link> :
-        <Link className={browseClass} to="/services">Browse services</Link>}
+      {selection ? <Link tabIndex={0} className={browseClass} to={changePath(selection)} onClick={onChange}>Choose another appointment time</Link> :
+        <Link tabIndex={0} className={browseClass} to="/services">Browse services</Link>}
     </section>
   )
 }
@@ -182,7 +184,7 @@ function BookingReviewContent({ user, requireReauthentication }) {
         <p className="type-secondary">Review the details before requesting an appointment. Your provider will need to confirm the request.</p>
       </div>
       {recovering && <Alert variant={blocking ? 'error' : 'warning'} title={blocking ? 'Request key conflict' : flow.reason === 'authentication' ? 'Sign-in was required' : 'Booking outcome unverified'}>
-        {blocking ? 'A different request used this key. Do not submit another request to recover it.' : 'Retry the original request using the same request key and exactly the same address and notes. If the original booking was created, the server will return it.'}
+        {blocking ? 'A different request used this key. Do not submit another request to recover it.' : 'Retry using exactly the original address and notes. After a refresh, enter those private fields again. If the original values are unavailable, do not submit a different request. The original key is retained and the server will return any booking already created.'}
       </Alert>}
       {changed && <Alert variant="warning" title="Appointment details updated"><div className="space-y-3"><p>Review the current service information and accept the changes before submitting.</p><Button variant="outline" onClick={acceptTerms}>Accept updated details</Button></div></Alert>}
       {message && <Alert variant="error">{message}</Alert>}

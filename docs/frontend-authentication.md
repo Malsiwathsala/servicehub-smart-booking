@@ -30,6 +30,8 @@ Phase 5.10 uses the CUSTOMER guard for /customer/booking/review and /customer/bo
 
 Password recovery, email verification and provider onboarding remain future work.
 
+Phase 5.11 keeps the login and registration forms rendered with disabled controls during session initialization. A status message communicates initialization and the form retains its layout, reducing layout shift. The submit guard, role verification and authentication state machine remain authoritative. See [frontend quality and accessibility](frontend-quality-and-accessibility.md).
+
 ## Development and production
 
 Use the documented native PostgreSQL development setup and Vite /api proxy. For isolated verification, run the dev backend with DB_URL pointing to servicehub_test and the dedicated test database role. Never place credentials in VITE_ variables. Deploy with HTTPS, Secure cookies and explicit backend CORS origins. Prefer a same-origin API reverse proxy; if cross-origin, ensure the deployment's cookie attributes, CORS and browser policies support credentialed requests. Keep SPA history fallback separate from API routing.

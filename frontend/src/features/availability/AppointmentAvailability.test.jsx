@@ -23,7 +23,7 @@ const reply = (request, slots = [timeSlot(request.searchParams.get('from'))]) =>
 beforeEach(() => vi.spyOn(Date, 'now').mockReturnValue(fixedNow))
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
-function setup(handler = request => reply(request)) {
+function setup(handler = request => reply(request), requestedDate) {
   const requests = []
   const fetchImpl = vi.fn(async (url, options) => {
     const request = new URL(url)
@@ -31,7 +31,7 @@ function setup(handler = request => reply(request)) {
     return handler(request, options)
   })
   vi.stubGlobal('fetch', fetchImpl)
-  const tree = current => <StrictMode><AppointmentAvailability key={current.id + current.providerId} service={current} /></StrictMode>
+  const tree = current => <StrictMode><AppointmentAvailability key={current.id + current.providerId} service={current} requestedDate={requestedDate} /></StrictMode>
   const rendered = render(tree(service))
   return { requests, fetchImpl, changeService: next => rendered.rerender(tree(next)) }
 }
@@ -201,6 +201,59 @@ describe('appointment selection', () => {
 })
 
 describe('calendar keyboard and date boundaries', () => {
+  it('focuses a returned calendar before the availability request resolves', async () => {
+    const previous = window.location.href
+    window.history.replaceState(null, '', '#appointment-availability')
+    const scroll = HTMLElement.prototype.scrollIntoView
+    HTMLElement.prototype.scrollIntoView = vi.fn()
+    try {
+      let complete
+      setup(request => new Promise(resolve => { complete = () => resolve(reply(request)) }), today)
+      const heading = screen.getByRole('heading', { name: 'Appointment availability' })
+      expect(document.activeElement).toBe(heading)
+      await waitFor(() => expect(complete).toBeTypeOf('function'))
+      const other = document.createElement('button')
+      document.body.append(other)
+      try {
+        other.focus()
+        complete()
+        await ready()
+        expect(document.activeElement).toBe(other)
+      } finally {
+        other.remove()
+      }
+    } finally {
+      HTMLElement.prototype.scrollIntoView = scroll
+      window.history.replaceState(null, '', previous)
+    }
+  })
+  it('exposes full weekday names for assistive technology', async () => {
+    setup()
+    await ready()
+    const dates = screen.getByRole('group', { name: 'Appointment dates' })
+    expect(within(dates).getByText('Monday')).toBeTruthy()
+    expect(within(dates).getByText('Sunday')).toBeTruthy()
+  })
+
+  it('uses one time-slot tab stop with arrow, Home and End navigation', async () => {
+    setup(request => {
+      const date = request.searchParams.get('from')
+      return reply(request, [timeSlot(date), { startsAt: date + 'T05:00:00Z', endsAt: date + 'T06:00:00Z' }])
+    })
+    await ready()
+    const slots = within(slotsGroup()).getAllByRole('button')
+    expect(slots.map(slot => slot.tabIndex)).toEqual([0, -1])
+    slots[0].focus()
+    fireEvent.keyDown(slots[0], { key: 'End' })
+    expect(document.activeElement).toBe(slots[1])
+    expect(slots.map(slot => slot.tabIndex)).toEqual([-1, 0])
+    fireEvent.keyDown(slots[1], { key: 'Home' })
+    expect(document.activeElement).toBe(slots[0])
+    fireEvent.keyDown(slots[0], { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(slots[1])
+    fireEvent.click(slots[1])
+    expect(slots[1].getAttribute('aria-pressed')).toBe('true')
+  })
   it('uses roving keyboard focus, crosses months and allows only future dates', async () => {
     setup()
     await ready()

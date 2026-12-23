@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { Alert, Button, EmptyState, ErrorState, Input, Select, Skeleton } from '@/components/ui'
@@ -8,8 +8,9 @@ import useDiscoveryResource from './useDiscoveryResource'
 import { loadCategories, loadServices } from './servicesApi'
 import { PAGE_SIZE, parseServiceQuery, serviceSearchParams, sortOptions } from './serviceQueryParams'
 
-function SearchBar({ initial, onSearch }) {
+function SearchBar({ initial, resetVersion, onSearch }) {
   const [value, setValue] = useState(initial)
+  useEffect(() => { setValue(initial) }, [initial, resetVersion])
   return (
     <form aria-label="Search services" onSubmit={event => { event.preventDefault(); onSearch(value.trim()) }} className="flex flex-col gap-3 sm:flex-row sm:items-end">
       <div className="min-w-0 flex-1">
@@ -86,7 +87,7 @@ export default function ServiceDiscoveryPage() {
   const [clearRevision, setClearRevision] = useState(0)
   const filterId = useId()
   const filterToggle = useRef(null)
-  const filterKey = JSON.stringify([query.categoryId, query.location, query.minPrice, query.maxPrice, query.currency])
+  const resultsHeading = useRef(null)
 
   function update(changes, resetPage = true) {
     const next = serviceSearchParams({ ...query, ...(resetPage ? { page: 0 } : {}), ...changes })
@@ -115,7 +116,7 @@ export default function ServiceDiscoveryPage() {
         <p className="type-body text-muted">Find the right service and provider for your everyday needs.</p>
       </div>
       <div className="rounded-panel border border-line bg-surface p-4 sm:p-5">
-        <SearchBar key={JSON.stringify([query.q, clearRevision])} initial={query.q} onSearch={q => update({ q })} />
+        <SearchBar resetVersion={clearRevision} initial={query.q} onSearch={q => update({ q })} />
       </div>
       {invalid && <Alert variant="warning">Some invalid URL filters were ignored. Clear filters to start again.</Alert>}
       <div className="grid items-start gap-4 lg:gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -124,13 +125,13 @@ export default function ServiceDiscoveryPage() {
             {filtersOpen ? 'Hide filters' : 'Show filters'}
           </Button>
           <aside id={filterId} className={(filtersOpen ? 'block' : 'hidden') + ' rounded-panel border border-line bg-surface p-4 lg:block'}>
-            <ServiceFilters key={filterKey + clearRevision} query={query} categories={categories} onApply={apply} onClear={clear} />
+            <ServiceFilters resetVersion={clearRevision} query={query} categories={categories} onApply={apply} onClear={clear} />
           </aside>
         </div>
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="type-section">Services</h2>
+              <h2 ref={resultsHeading} tabIndex={-1} className="type-section">Services</h2>
               <p role="status" aria-live="polite" className="type-secondary">
                 {results.status === 'loading' ? 'Loading results...' : results.status === 'error' ? 'Results unavailable' : page.totalItems + (page.totalItems === 1 ? ' service found' : ' services found')}
               </p>
@@ -156,7 +157,7 @@ export default function ServiceDiscoveryPage() {
                   {page.items.map(service => <ServiceCard key={service.id} service={service} />)}
                 </div>
                 <p className="type-secondary text-center">Page {page.page + 1} of {page.totalPages}</p>
-                <Pagination page={page.page} totalPages={page.totalPages} onPage={next => update({ page: next }, false)} />
+                <Pagination page={page.page} totalPages={page.totalPages} onPage={next => { resultsHeading.current?.focus(); update({ page: next }, false) }} />
               </>)}
         </div>
       </div>

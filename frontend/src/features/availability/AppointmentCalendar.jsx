@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui'
 import { addDays, addMonths, calendarDays, formatCalendarDate, formatCalendarMonth, LAST_CALENDAR_DATE, monthStart } from './appointmentDateUtils'
 
-const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 export default function AppointmentCalendar({ month, today, selected, onDateChange, onMonthChange }) {
   const grid = useRef(null)
@@ -52,8 +52,8 @@ export default function AppointmentCalendar({ month, today, selected, onDateChan
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </Button>
       </div>
-      <div ref={grid} role="group" aria-label="Appointment dates" className="grid grid-cols-7 gap-1 text-center">
-        {weekdays.map(day => <div key={day} className="py-2 text-[11px] font-semibold text-muted sm:text-xs">{day}</div>)}
+      <div ref={grid} role="group" aria-label="Appointment dates" className="grid grid-cols-7 gap-0.5 text-center sm:gap-1">
+        {weekdays.map(day => <div key={day} className="py-2 text-[11px] font-semibold text-muted sm:text-xs"><span aria-hidden="true">{day.slice(0, 3)}</span><span className="sr-only">{day}</span></div>)}
         {days.map((date, index) => date ? (
           <button
             key={date}

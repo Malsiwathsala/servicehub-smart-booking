@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { CalendarDays, Check, Clock3, RefreshCw } from 'lucide-react'
 import { Alert, Button, EmptyState, ErrorState, Skeleton } from '@/components/ui'
 import { formatDuration, formatPrice } from '@/features/services/servicePresentation'
@@ -39,7 +39,7 @@ function AppointmentSelectionSummary({ service, selection, onContinue, bookingRo
         <div className="min-w-0"><dt className="text-muted">Appointment time</dt><dd className="break-words font-semibold">{formatSlotRange(selection, selection.timeZone)}</dd></div>
         <div><dt className="text-muted">Duration</dt><dd className="font-semibold">{formatDuration(selection.durationMinutes)}</dd></div>
         <div className="min-w-0"><dt className="text-muted">Scheduling timezone</dt><dd className="break-words font-semibold">{selection.timeZone}</dd></div>
-        {price && <div><dt className="text-muted">Service price</dt><dd className="font-semibold">{price}</dd></div>}
+        {price && <div><dt className="text-muted">Service price</dt><dd className="break-words font-semibold">{price}</dd></div>}
       </dl>
       <p role="status" className="text-sm leading-6 text-secondary">Selecting a time does not create a booking or reserve capacity. Availability will be checked again when a booking is submitted.</p>
       {onContinue && (bookingRole && bookingRole !== 'CUSTOMER'
@@ -52,6 +52,17 @@ function AppointmentSelectionSummary({ service, selection, onContinue, bookingRo
 function AvailabilitySelector({ service, initial, onContinue, bookingRole }) {
   const availability = useAppointmentAvailability(service, initial)
   const { date, month, today, timeZone, slots, status, error, selection, notice } = availability
+  const [focusedSlot, setFocusedSlot] = useState(null)
+  const slotHelpId = useId()
+  const slotFocus = slots.find(slot => slot.startsAt === focusedSlot) || slots.find(slot => slot.startsAt === selection?.startsAt) || slots[0]
+
+  function moveSlotFocus(event, index) {
+    const destination = { ArrowLeft: index - 1, ArrowUp: index - 1, ArrowRight: index + 1, ArrowDown: index + 1, Home: 0, End: slots.length - 1 }[event.key]
+    if (destination === undefined) return
+    event.preventDefault()
+    const target = Math.max(0, Math.min(slots.length - 1, destination))
+    event.currentTarget.parentElement.querySelectorAll('button')[target]?.focus()
+  }
   return (
     <>
       <p className="type-secondary break-words">Scheduling timezone: <strong className="text-foreground">{timeZone}</strong></p>
@@ -76,10 +87,11 @@ function AvailabilitySelector({ service, initial, onContinue, bookingRole }) {
             <EmptyState title="No available times" description="Try another date or refresh availability." icon={Clock3} /> :
             <>
               <p role="status" className="type-secondary">{slots.length} available {slots.length === 1 ? 'time' : 'times'}</p>
-              <div role="group" aria-label="Available time slots" className="grid max-h-96 gap-2 overflow-y-auto p-1 sm:grid-cols-2">
-                {slots.map(slot => {
+              <p id={slotHelpId} className="type-caption">Use arrow keys to move between times and Enter or Space to select.</p>
+              <div role="group" aria-label="Available time slots" aria-describedby={slotHelpId} className="grid max-h-96 gap-2 overflow-y-auto p-1 sm:grid-cols-2">
+                {slots.map((slot, index) => {
                   const active = selection?.startsAt === slot.startsAt && selection?.endsAt === slot.endsAt
-                  return <Button key={slot.startsAt + slot.endsAt} variant={active ? 'primary' : 'outline'} aria-pressed={active} onClick={() => availability.chooseSlot(slot)} className="min-h-14 min-w-0 whitespace-normal text-center">{active && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}<span className="min-w-0">{formatSlotRange(slot, timeZone)}</span>{active && <span className="sr-only">, selected</span>}</Button>
+                  return <Button key={slot.startsAt + slot.endsAt} variant={active ? 'primary' : 'outline'} aria-pressed={active} tabIndex={slot === slotFocus ? 0 : -1} onFocus={() => setFocusedSlot(slot.startsAt)} onKeyDown={event => moveSlotFocus(event, index)} onClick={() => availability.chooseSlot(slot)} className="min-h-14 min-w-0 whitespace-normal text-center">{active && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}<span className="min-w-0">{formatSlotRange(slot, timeZone)}</span>{active && <span className="sr-only">, selected</span>}</Button>
                 })}
               </div>
               <p className="type-caption">Times reflect the latest availability response. Refresh before making a booking decision.</p>
@@ -94,12 +106,12 @@ function AvailabilitySelector({ service, initial, onContinue, bookingRole }) {
 export default function AppointmentAvailability({ service, requestedDate, onContinue, bookingRole }) {
   const initial = useDiscoveryResource(JSON.stringify([service.id, requestedDate || null]), loadPageAvailability)
   useEffect(() => {
-    if (initial.status === 'success' && requestedDate && window.location.hash === '#appointment-availability') {
+    if (requestedDate && window.location.hash === '#appointment-availability') {
       const target = document.getElementById('availability-heading')
       target?.focus({ preventScroll: true })
       target?.scrollIntoView({ block: 'start' })
     }
-  }, [initial.status, requestedDate])
+  }, [requestedDate])
   return (
     <section id="appointment-availability" aria-labelledby="availability-heading" className="space-y-5 scroll-mt-24 rounded-panel border border-line bg-surface p-3 sm:p-6">
       <div className="space-y-2">

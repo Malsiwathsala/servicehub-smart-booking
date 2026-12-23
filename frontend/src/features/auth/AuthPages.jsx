@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { BriefcaseBusiness, UserRound } from 'lucide-react'
-import { Alert, Button, Input, RadioGroup, Spinner } from '@/components/ui'
+import { Alert, Button, Input, RadioGroup } from '@/components/ui'
 import { useAuth } from './AuthContext'
 import AuthLayout from './AuthLayout'
 import PasswordField from './PasswordField'
@@ -94,14 +94,14 @@ function AuthForm({ registration, preferredRole }) {
   }
 
   if (auth.status === 'authenticated') return <Navigate to={postAuthDestination(auth.role, location.state?.returnTo)} replace />
-  if (auth.status === 'initializing' && !busy) return <Spinner label="Checking your session" />
 
   const common = { onChange: change, disabled, required: true }
   return (
     <>
       {!registration && location.state?.registered === true && <Alert variant="success" className="mb-5">Your account has been created. Log in to get started.</Alert>}
       {auth.status === 'error' && <Alert variant="warning" className="mb-5">Your previous session could not be restored. You can log in again.</Alert>}
-      <form ref={formRef} noValidate onSubmit={submit} className="space-y-4" aria-busy={busy || undefined}>
+      {auth.status === 'initializing' && <span role="status" className="sr-only">Checking your session</span>}
+      <form ref={formRef} noValidate onSubmit={submit} className="space-y-4" aria-busy={busy || auth.status === 'initializing' || undefined}>
         {message && <Alert variant="error">{message}</Alert>}
         {registration && (
           <>

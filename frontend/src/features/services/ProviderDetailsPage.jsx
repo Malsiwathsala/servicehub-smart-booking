@@ -58,9 +58,9 @@ export default function ProviderDetailsPage() {
           <div className="min-w-0 space-y-3">
             <h2 className="type-section">Public information</h2>
             <dl className="space-y-3 text-sm">
-              {profile.serviceLocation && <div className="flex items-start gap-2"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0"><dt className="text-muted">Service area</dt><dd className="break-words font-medium">{profile.serviceLocation}</dd></div></div>}
-              {profile.publicEmail && <div className="flex items-start gap-2"><Mail className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0"><dt className="text-muted">Public email</dt><dd className="break-all font-medium">{profile.publicEmail}</dd></div></div>}
-              {profile.publicPhone && <div className="flex items-start gap-2"><Phone className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><div className="min-w-0"><dt className="text-muted">Public phone</dt><dd className="break-words font-medium">{profile.publicPhone}</dd></div></div>}
+              {profile.serviceLocation && <div className="min-w-0"><dt className="flex items-center gap-2 text-muted"><MapPin className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />Service area</dt><dd className="ml-7 break-words font-medium">{profile.serviceLocation}</dd></div>}
+              {profile.publicEmail && <div className="min-w-0"><dt className="flex items-center gap-2 text-muted"><Mail className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />Public email</dt><dd className="ml-7 break-all font-medium">{profile.publicEmail}</dd></div>}
+              {profile.publicPhone && <div className="min-w-0"><dt className="flex items-center gap-2 text-muted"><Phone className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />Public phone</dt><dd className="ml-7 break-words font-medium">{profile.publicPhone}</dd></div>}
             </dl>
           </div>
         </div>

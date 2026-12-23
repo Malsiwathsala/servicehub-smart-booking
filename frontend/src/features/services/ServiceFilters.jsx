@@ -1,13 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Alert, Button, Input, Select, Spinner } from '@/components/ui'
 import { validateFilters } from './serviceQueryParams'
 
-export default function ServiceFilters({ query, categories, onApply, onClear }) {
+export default function ServiceFilters({ query, resetVersion, categories, onApply, onClear }) {
   const [values, setValues] = useState({
     categoryId: query.categoryId, location: query.location, currency: query.currency,
     minPrice: query.minPrice, maxPrice: query.maxPrice,
   })
   const [errors, setErrors] = useState({})
+  const { categoryId, location, currency, minPrice, maxPrice } = query
+  useEffect(() => {
+    setValues({ categoryId, location, currency, minPrice, maxPrice })
+    setErrors({})
+  }, [categoryId, location, currency, minPrice, maxPrice, resetVersion])
   const items = categories.data || []
   const unknown = values.categoryId && !items.some(category => category.id === values.categoryId)
   function change(event) {
@@ -20,7 +25,11 @@ export default function ServiceFilters({ query, categories, onApply, onClear }) 
     const next = { ...values, location: values.location.trim(), currency: values.currency.trim().toUpperCase() }
     const validation = validateFilters(next)
     setErrors(validation)
-    if (Object.keys(validation).length) return
+    if (Object.keys(validation).length) {
+      const first = Object.keys(validation)[0]
+      event.currentTarget.elements.namedItem(first)?.focus()
+      return
+    }
     onApply(next)
   }
   return (

@@ -31,7 +31,7 @@ export default function PublicHeader() {
   }, [location.key])
 
   useEffect(() => {
-    const breakpoint = window.matchMedia('(min-width: 768px)')
+    const breakpoint = window.matchMedia('(min-width: 1024px)')
 
     function handleResize(event) {
       const focused = document.activeElement
@@ -75,12 +75,12 @@ export default function PublicHeader() {
       onKeyDown={handleEscape}
       onBlur={handleBlur}
     >
-      <Container className="flex min-h-16 items-center justify-between gap-4 md:min-h-20 md:gap-6">
+      <Container className="flex min-h-16 items-center justify-between gap-4 lg:min-h-20 lg:gap-6">
         <BrandLink />
         <nav
           ref={desktopRef}
           aria-label="Public navigation"
-          className="hidden flex-1 items-center gap-4 md:flex"
+          className="hidden flex-1 items-center gap-4 lg:flex"
         >
           <div className="flex flex-1 items-center justify-center gap-1">
             <PublicLinks />
@@ -89,7 +89,7 @@ export default function PublicHeader() {
             <AccountLinks />
           </div>
         </nav>
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <Button
             ref={toggleRef}
             variant="ghost"
@@ -108,7 +108,7 @@ export default function PublicHeader() {
         ref={mobileRef}
         aria-label="Mobile navigation"
         hidden={!open}
-        className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line md:hidden"
+        className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line lg:hidden"
       >
         <Container className="space-y-3 py-4">
           <div className="grid gap-1">

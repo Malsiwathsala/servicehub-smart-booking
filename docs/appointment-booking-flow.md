@@ -41,6 +41,8 @@ The 201 or idempotent replay response is validated for booking/customer/service 
 
 The booking DTO does not snapshot the provider business name or scheduling timezone. The result retrieves the current public profile for the name, and uses validated matching completed selection context for the original scheduling timezone. When directly opening a result without that context, it attempts to retrieve the current service scheduling timezone from public availability metadata. If unavailable, UTC is displayed with an explicit explanation. Booking time, price and duration come from the owner booking snapshot. Raw customer notes and address are not displayed on the public result summary.
 
+Phase 5.11 focuses the recovery heading after a definitive conflict and focuses the completed result heading when the user is still on the main landmark or document body. The uncertain outcome instructions explain original private-field re-entry and the case where those values are unavailable. The existing attempt storage, request digest and idempotency implementation continue to govern replay.
+
 ## Verification and Phase 6
 
 Run npm ci, npm test and npm run build from frontend. Vitest and React Testing Library cover login return, role restrictions, draft expiration, revalidation, changed material terms, idempotency key reuse, duplicate submissions, conflict recovery, authentication expiry, uncertain outcomes, owner checks, result refresh and the existing service calendar regressions.

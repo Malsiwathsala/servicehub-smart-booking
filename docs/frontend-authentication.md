@@ -10,20 +10,26 @@ Errors expose a kind (HTTP, network, cancelled or protocol), HTTP status, backen
 
 ## Session lifecycle
 
-`AuthProvider` publishes the current user, role, status and operations through `useAuth`. Status is initializing, unauthenticated, authenticated or error. Startup performs refresh and verifies the identity through GET /auth/me. A missing or revoked refresh session becomes a guest; temporary failures offer a retry. Login verifies the returned identity through /me. Registration creates an account without signing in. Login and registration forms arrive in Phase 5.6.
+`AuthProvider` publishes the current user, role, status and operations through `useAuth`. Status is initializing, unauthenticated, authenticated or error. Startup performs refresh and verifies the identity through GET /auth/me. A missing or revoked refresh session becomes a guest; temporary failures offer a retry. Login verifies the returned identity through /me. Registration creates an account without signing in. The login and registration pages use these context operations.
 
 Access tokens remain in module memory; the browser manages the HttpOnly refresh cookie. Each cookie mutation fetches a fresh masked CSRF token and uses the backend's X-XSRF-TOKEN header. Concurrent refresh requests share one operation. Cookie mutations are queued in order, and Web Locks serialize them across same-origin tabs in supporting browsers. Generation checks discard stale responses after logout or newer login. Logout clears local state immediately and waits for server revocation, including any pending refresh. A failed logout is reported with an option to retry; a surviving cookie may restore a session after reload.
 
 Web Locks coordinate only within a browser origin. Browsers without support fall back to per-tab serialization, so concurrent cross-tab refreshes can still trigger backend replay revocation. Distinct origins sharing a backend cookie also cannot coordinate through this lock. Tabs do not immediately synchronize UI identity; backend token validation rejects revoked sessions, and refresh will reject an unexpected account identity.
 
-## Routing and Phase 5.6
+## Routing and authentication pages
 
 Customer, provider and administrator route trees use RequireRole. The guard waits for restoration, redirects guests to /login with a validated internal return destination, and sends incorrect roles to /403. The public header and workspace header provide account actions. Route guards are presentation controls; backend authorization is required for each protected request.
 
-Phase 5.6 should use the context login/register operations, display normalized validation errors, and validate the return destination again before navigating after login. Use the authenticated role to select the default dashboard.
+Phase 5.6 implements the login and registration routes through a shared AuthLayout, AuthForm and PasswordField. The responsive layout reuses the Serviva illustration and design system. The form validates on submission, associates field errors through FormField and RadioGroup, and focuses the first invalid control. Login uses email and password. Registration adds display name (up to 100 characters), role and password confirmation; confirmation remains frontend-only. Email addresses are limited to 254 characters. Registration passwords require at least 12 characters, and both login and registration enforce the backend limit of 72 UTF-8 bytes. Passwords are passed unchanged.
+
+Public registration exposes CUSTOMER and PROVIDER only. The /register?role=PROVIDER landing-page contract preselects the provider option; all unsupported preferences default to CUSTOMER. Successful registration navigates to login with a success notice, because the server does not establish a session or verify email ownership. Providers still need to create a provider profile through future onboarding.
+
+After login or session restoration, the verified role selects the corresponding workspace. A return destination is revalidated and must be within the user's own workspace. Public authentication pages wait for session initialization. The forms prevent simultaneous submissions, discard stale component updates, and never persist credentials. Normalized validation errors, duplicate email, generic invalid credentials, CSRF, network and server errors have accessible feedback. Rate limiting displays the backend's 15-minute guidance, or disables resubmission for Retry-After when the header is present. Failed submissions are never automatically retried.
+
+Password recovery, email verification and provider onboarding remain future work.
 
 ## Development and production
 
 Use the documented native PostgreSQL development setup and Vite /api proxy. For isolated verification, run the dev backend with DB_URL pointing to servicehub_test and the dedicated test database role. Never place credentials in VITE_ variables. Deploy with HTTPS, Secure cookies and explicit backend CORS origins. Prefer a same-origin API reverse proxy; if cross-origin, ensure the deployment's cookie attributes, CORS and browser policies support credentialed requests. Keep SPA history fallback separate from API routing.
 
-From frontend, run npm ci, npm test and npm run build. Vitest and React Testing Library exercise mocked network responses and guard rendering; real browser/backend checks are separate.
+From frontend, run npm ci, npm test and npm run build. Vitest and React Testing Library exercise mocked network responses, guard rendering and form validation/navigation. Real browser checks use temporary accounts in servicehub_test (including an administrator provisioned through the documented operator procedure), with cleanup scoped to those accounts.

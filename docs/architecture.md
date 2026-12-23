@@ -29,7 +29,7 @@ All modules live under `com.servicehub.api`:
 | `search` | Future `pgvector` semantic / hybrid search port | Planned (Phase 8) |
 
 ### Boundary Rules
-1. Modules communicate via public service interfaces and DTOs — never directly through another module's JPA repositories or entities.
+1. Modules communicate via public service interfaces and DTOs â€” never directly through another module's JPA repositories or entities.
 2. Cross-module side effects (such as notifications and emails) use Spring application events with `@TransactionalEventListener(phase = AFTER_COMMIT)`.
 3. Package-private visibility is preferred for controllers, entities, and repositories.
 
@@ -57,7 +57,7 @@ Use `@/` (Vite alias for `src/`) for imports across directories and relative imp
 | Administrator | `/admin/dashboard`, `/admin/categories`, `/admin/bookings` |
 | System | `/403`, catch-all 404 |
 
-The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Layouts and client-side navigation are implemented. Feature routes show clearly identified placeholders. Milestone 5.5 adds authentication state and role guards to dashboard URLs. Backend authorization remains the source of truth.
+The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Layouts and client-side navigation are implemented. Service and workspace feature routes show clearly identified placeholders. Milestone 5.5 adds authentication state and role guards to dashboard URLs. Milestone 5.6 implements the public login and registration pages with the shared authentication context, backend-aligned validation and verified role-based navigation. Backend authorization remains the source of truth.
 
 The public `VITE_API_BASE_URL` configuration defaults to `/api` in `src/lib/config.js`. The Vite development proxy continues forwarding `/api` to the backend. The Fetch client uses this configuration and attaches credentials only to the appropriate API requests. Use `frontend/.env.local` to override the public URL if necessary and keep credentials outside all `VITE_` variables. Production hosting must provide an SPA history fallback to `index.html` for frontend routes while proxying API requests separately.
 

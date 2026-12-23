@@ -7,10 +7,10 @@ const messages = {
 }
 
 export class ApiError extends Error {
-  constructor(kind, message, { status, code, errors = [], requestId } = {}) {
+  constructor(kind, message, { status, code, errors = [], requestId, retryAfter } = {}) {
     super(message)
     this.name = 'ApiError'
-    Object.assign(this, { kind, status, code, errors, requestId })
+    Object.assign(this, { kind, status, code, errors, requestId, retryAfter })
   }
 }
 
@@ -39,8 +39,11 @@ function endpoint(baseUrl, path, query) {
 function normalizeError(response, body) {
   const problem = body && typeof body === 'object' && body.status === response.status ? body : {}
   const safe = response.status < 500
+  const retryHeader = response.headers.get('Retry-After')
+  const retryAfter = retryHeader && (/^\d+$/.test(retryHeader) ? Number(retryHeader) : Math.max(0, (Date.parse(retryHeader) - Date.now()) / 1000))
   return new ApiError('http', messages[response.status] || (safe ? 'Request failed.' : 'The server is temporarily unavailable.'), {
     status: response.status,
+    retryAfter: Number.isFinite(retryAfter) ? Math.ceil(retryAfter) : undefined,
     code: safe && typeof problem.code === 'string' ? problem.code : undefined,
     errors: safe && Array.isArray(problem.errors) ? problem.errors.filter(item =>
       typeof item?.field === 'string' && typeof item.message === 'string'

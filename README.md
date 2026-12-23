@@ -105,7 +105,7 @@ npm run dev
 
 Open `http://localhost:5173`. Vite proxies requests under `/api` to the local backend, so `http://localhost:5173/api/health` also works with both servers running.
 
-The frontend uses React Router with nested public and dashboard layouts. The public service discovery route uses the backend catalog; service details and customer, provider and administrator workspace routes still display placeholders. Role-specific layouts now require a verified session and matching role. Login and registration pages are fully connected to the authentication API. See [frontend authentication](docs/frontend-authentication.md).
+The frontend uses React Router with nested public and dashboard layouts. Public service discovery, service detail and provider profile routes use the backend catalog; customer, provider and administrator workspace routes still display placeholders. Role-specific layouts now require a verified session and matching role. Login and registration pages are fully connected to the authentication API. See [frontend authentication](docs/frontend-authentication.md).
 
 The Serviva light-theme design system uses semantic Tailwind tokens, locally bundled Inter, Lucide icons and reusable UI components. Open `http://localhost:5173/design-system` during frontend development to preview the components. The showcase is excluded from production routing. See [design-system documentation](docs/design-system.md) for usage and accessibility conventions.
 
@@ -127,7 +127,7 @@ Public registration supports CUSTOMER and PROVIDER roles. Login returns a 15-min
 
 Providers can maintain their profile and manage their services. Administrators manage categories, and public clients can browse active services and provider profiles with PostgreSQL search, filters, sorting and pagination. See [Service management API](docs/service-management.md) for endpoints, validation, authorization and category seeding.
 
-The frontend discovery page uses public category and service endpoints, shareable URL filters and server-side pagination. See [service discovery](docs/service-discovery.md).
+The frontend discovery page uses public category and service endpoints, shareable URL filters and server-side pagination. See [service discovery](docs/service-discovery.md). Public service details and provider profiles use the corresponding public DTOs and link to provider-filtered discovery. See [service details and provider profiles](docs/service-details-and-provider-profiles.md).
 
 ### Availability and bookings
 
@@ -147,6 +147,7 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 5.5 frontend API client, session restoration and role-based route guards implemented.
 - Phase 5.6 responsive login and registration pages, validation and role-based navigation implemented.
 - Phase 5.7 public service discovery, server-side search, filters, sorting and pagination implemented.
+- Phase 5.8 public service details and provider profiles, bounded provider service previews and booking preparation implemented.
 - Customer, provider and administrator management and booking screens remain future work.
 
 ### Verify builds

@@ -1,39 +1,12 @@
-import { ArrowRight, BriefcaseBusiness, Car, Clock3, Laptop, MapPin, Scissors, Sparkles, Wrench, Zap } from 'lucide-react'
+import { ArrowRight, Clock3, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
-
-const categoryIcons = {
-  'home-cleaning': Sparkles,
-  'beauty-and-wellness': Scissors,
-  'vehicle-maintenance': Car,
-  'electrical-services': Zap,
-  plumbing: Wrench,
-  'professional-consultations': BriefcaseBusiness,
-  'it-and-technical-support': Laptop,
-}
-
-function formatPrice(price, currency) {
-  if (price == null || !Number.isFinite(Number(price)) || !currency) return null
-  try {
-    return new Intl.NumberFormat('en-LK', {
-      style: 'currency', currency, currencyDisplay: 'code', minimumFractionDigits: 2, maximumFractionDigits: 2,
-    }).format(Number(price))
-  } catch {
-    return null
-  }
-}
-
-function formatDuration(minutes) {
-  if (!Number.isInteger(minutes) || minutes <= 0) return null
-  const hours = Math.floor(minutes / 60)
-  const remainder = minutes % 60
-  return [hours ? hours + ' hr' : '', remainder ? remainder + ' min' : ''].filter(Boolean).join(' ')
-}
+import { formatPrice, formatDuration, serviceCategoryIcon, serviceLocation } from './servicePresentation'
 
 export default function ServiceCard({ service }) {
-  const Icon = Object.hasOwn(categoryIcons, service.categorySlug) ? categoryIcons[service.categorySlug] : BriefcaseBusiness
+  const Icon = serviceCategoryIcon(service.categorySlug)
   const price = formatPrice(service.price, service.currency)
   const duration = formatDuration(service.durationMinutes)
-  const location = service.deliveryMode === 'ONLINE' ? 'Online' : service.serviceLocation
+  const location = serviceLocation(service)
   return (
     <article className="flex min-w-0 flex-col overflow-hidden rounded-panel border border-line bg-surface">
       <div className="flex min-h-20 items-center gap-3 bg-primary-light px-4 py-3">

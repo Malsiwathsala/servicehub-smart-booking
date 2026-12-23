@@ -1,6 +1,6 @@
 # Service discovery
 
-Milestone 5.7 implements Serviva's public service marketplace at /services. ServiceDiscoveryPage composes a search form, responsive filters, active-filter indicators, service cards, result states and pagination. ServiceCard uses the public DTO and category-slug Lucide icons, with a neutral icon for unfamiliar categories. The cards contain real service names, category names, provider business names, descriptions, prices, durations and optional locations. Online services identify their delivery mode. Descriptions are rendered as text and visually truncated. Service details remain a routing placeholder until Phase 5.8.
+Milestone 5.7 implements Serviva's public service marketplace at /services. ServiceDiscoveryPage composes a search form, responsive filters, active-filter indicators, service cards, result states and pagination. ServiceCard uses the public DTO and category-slug Lucide icons, with a neutral icon for unfamiliar categories. The cards contain real service names, category names, provider business names, descriptions, prices, durations and optional locations. Online services identify their delivery mode. Descriptions are rendered as text and visually truncated. Milestone 5.8 connects service detail and public provider pages to the backend.
 
 ## API integration
 
@@ -11,7 +11,7 @@ The servicesApi module uses the shared Phase 5.5 Fetch client for public request
 | GET | /api/categories | Load active categories, following server pagination with up to 100 items per request |
 | GET | /api/services | Fetch the matching visible services and total counts, in pages of nine |
 
-Cards link to /services/:serviceId. The detail API is reserved for the next milestone.
+Cards link to /services/:serviceId. The service details page links to the corresponding public provider profile, and the profile links to provider-filtered discovery. See [service details and provider profiles](service-details-and-provider-profiles.md).
 
 ## URL state and supported filters
 

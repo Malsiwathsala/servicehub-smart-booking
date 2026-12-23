@@ -132,7 +132,7 @@ export default function ServiceDiscoveryPage() {
             <div>
               <h2 className="type-section">Services</h2>
               <p role="status" aria-live="polite" className="type-secondary">
-                {results.status === 'loading' ? 'Loading resultsÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦' : results.status === 'error' ? 'Results unavailable' : page.totalItems + (page.totalItems === 1 ? ' service found' : ' services found')}
+                {results.status === 'loading' ? 'Loading results...' : results.status === 'error' ? 'Results unavailable' : page.totalItems + (page.totalItems === 1 ? ' service found' : ' services found')}
               </p>
             </div>
             <div className="w-full sm:w-48">

@@ -10,3 +10,4 @@
 - [Serviva landing page](landing-page.md) documents the page architecture, URL contracts, static category presentation and hero asset provenance.
 - [Frontend authentication](frontend-authentication.md) documents the API client, session lifecycle, role guards and testing.
 - [Service discovery](service-discovery.md) documents the public marketplace, URL filters, server pagination and verification.
+- [Service details and provider profiles](service-details-and-provider-profiles.md) documents public resource pages, provider service previews and booking preparation.

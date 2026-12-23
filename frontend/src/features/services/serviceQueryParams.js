@@ -1,6 +1,10 @@
 export const PAGE_SIZE = 9
 const MAX_PAGE = Math.floor(2147483647 / PAGE_SIZE)
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export function isResourceId(value) {
+  return typeof value === 'string' && uuidPattern.test(value)
+}
+
 const pricePattern = /^\d{1,10}(?:\.\d{1,2})?$/
 const currencies = Intl.supportedValuesOf?.('currency')
 export const sortOptions = [
@@ -45,8 +49,8 @@ export function parseServiceQuery(params) {
   }
   const query = {
     q: read('q', value => value.length <= 200).trim(),
-    categoryId: read('categoryId', value => uuidPattern.test(value)).toLowerCase(),
-    providerId: read('providerId', value => uuidPattern.test(value)).toLowerCase(),
+    categoryId: read('categoryId', isResourceId).toLowerCase(),
+    providerId: read('providerId', isResourceId).toLowerCase(),
     location: read('location', value => value.length <= 200).trim(),
     minPrice: read('minPrice', value => pricePattern.test(value)),
     maxPrice: read('maxPrice', value => pricePattern.test(value)),

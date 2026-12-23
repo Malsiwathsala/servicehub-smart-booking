@@ -8,3 +8,4 @@
 - [Booking engine](booking-engine.md) documents availability calculation, appointments, lifecycle and concurrency.
 - [Serviva design system](design-system.md) documents visual tokens, reusable UI components and accessibility conventions.
 - [Serviva landing page](landing-page.md) documents the page architecture, URL contracts, static category presentation and hero asset provenance.
+- [Frontend authentication](frontend-authentication.md) documents the API client, session lifecycle, role guards and testing.

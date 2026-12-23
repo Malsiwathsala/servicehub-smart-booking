@@ -1,7 +1,8 @@
 import { Link, Outlet } from 'react-router'
 import BrandLink from '@/components/BrandLink'
 import NavigationLink from '@/components/NavigationLink'
-import { Alert, Container } from '@/components/ui'
+import { Container } from '@/components/ui'
+import AccountLinks from '@/features/auth/AccountLinks'
 
 export default function DashboardLayout({ title, links }) {
   return (
@@ -12,6 +13,7 @@ export default function DashboardLayout({ title, links }) {
           <Link to="/" className="inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-primary">
             Back to public home
           </Link>
+          <div className="flex flex-wrap items-center gap-2"><AccountLinks dashboard={false} /></div>
         </Container>
       </header>
       <Container className="py-8 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
@@ -26,9 +28,6 @@ export default function DashboardLayout({ title, links }) {
           </nav>
         </aside>
         <main className="min-w-0">
-          <Alert className="mb-5" variant="info">
-            Routing preview. Sign-in and access checks will be added in milestone 5.5.
-          </Alert>
           <Outlet />
         </main>
       </Container>

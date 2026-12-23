@@ -1,4 +1,4 @@
-﻿# ServiceHub Architecture
+# ServiceHub Architecture
 
 ServiceHub is built as a **modular monolith** to keep domain boundaries crisp while avoiding premature microservice complexity.
 
@@ -43,7 +43,7 @@ Milestone 5.1 establishes the Serviva frontend application shell, using React Ro
 | `src/components/` | Reusable brand, navigation and placeholder components |
 | `src/features/` | Auth, services, bookings, customer, provider and admin pages |
 | `src/layouts/` | Public and role-specific dashboard layout foundations |
-| `src/lib/` | Public frontend configuration |
+| `src/lib/` | Public frontend configuration and reusable Fetch client |
 | `src/pages/` | Home and system pages |
 | `src/routes/` | Browser route tree and workspace navigation definitions |
 
@@ -57,13 +57,13 @@ Use `@/` (Vite alias for `src/`) for imports across directories and relative imp
 | Administrator | `/admin/dashboard`, `/admin/categories`, `/admin/bookings` |
 | System | `/403`, catch-all 404 |
 
-The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Layouts and client-side navigation are implemented. Feature routes show clearly identified placeholders and do not load API data or maintain authentication state. Dashboard URLs are accessible routing previews until milestone 5.5 introduces real authentication and role guards. Backend authorization remains the source of truth.
+The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Layouts and client-side navigation are implemented. Feature routes show clearly identified placeholders. Milestone 5.5 adds authentication state and role guards to dashboard URLs. Backend authorization remains the source of truth.
 
-The public `VITE_API_BASE_URL` configuration defaults to `/api` in `src/lib/config.js`. The Vite development proxy continues forwarding `/api` to the backend. No API client is implemented in this milestone. Use `frontend/.env.local` to override the public URL if necessary and keep credentials outside all `VITE_` variables. Production hosting must provide an SPA history fallback to `index.html` for frontend routes while proxying API requests separately.
+The public `VITE_API_BASE_URL` configuration defaults to `/api` in `src/lib/config.js`. The Vite development proxy continues forwarding `/api` to the backend. The Fetch client uses this configuration and attaches credentials only to the appropriate API requests. Use `frontend/.env.local` to override the public URL if necessary and keep credentials outside all `VITE_` variables. Production hosting must provide an SPA history fallback to `index.html` for frontend routes while proxying API requests separately.
 
 Milestone 5.2 adds semantic light-theme tokens in `src/index.css` and the Tailwind theme, and reusable primitives under `src/components/ui/`. Public and dashboard layout foundations share these tokens and components. The development-only `/design-system` route previews the primitives; its page is lazy-loaded in development and excluded from production routing. See [design-system documentation](design-system.md).
 
-Milestone 5.3 integrates `PublicHeader` and `PublicFooter` into `PublicLayout`. The sticky header uses guest navigation with active route states and a mobile disclosure below the `md` breakpoint. The disclosure closes on link selection, Escape, focus leaving the header or a change to desktop width. Public navigation focuses the main content after route changes; scroll padding accounts for the sticky header. The flex layout keeps the footer at the bottom on short pages while permitting normal scrolling on long pages. Footer links use only implemented routes. Dashboard layouts remain separate, and authentication state is deferred to milestone 5.5.
+Milestone 5.3 integrates `PublicHeader` and `PublicFooter` into `PublicLayout`. The sticky header uses authentication-aware navigation with active route states and a mobile disclosure below the `md` breakpoint. The disclosure closes on link selection, Escape, focus leaving the header or a change to desktop width. Public navigation focuses the main content after route changes; scroll padding accounts for the sticky header. The flex layout keeps the footer at the bottom on short pages while permitting normal scrolling on long pages. Footer links use only implemented routes. Dashboard layouts remain separate and share authentication account actions.
 
 Milestone 5.4 implements the home page as a composition of landing feature components in `src/features/landing/`. The hero submits a trimmed search to `/services?q=...`, category cards navigate with seeded `categoryId` values, and the provider CTA supplies `/register?role=PROVIDER`. These are navigation contracts for milestones 5.6 and 5.7. The home page uses static category presentation and a locally authored, lightweight SVG illustration while API-driven discovery and booking UI remain future work. See [landing page documentation](landing-page.md).
 
@@ -102,3 +102,5 @@ See [Booking engine](booking-engine.md) for endpoint contracts, timezone handlin
 
 - [ADR-0001: Modular Monolith and Technology Stack](adr/0001-modular-monolith-and-stack.md)
 - [ADR-0002: Authentication and Double-Booking Prevention](adr/0002-auth-and-double-booking.md)
+
+See [Frontend authentication](frontend-authentication.md) for session lifecycle, CSRF, route guards and testing.

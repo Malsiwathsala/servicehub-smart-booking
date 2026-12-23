@@ -4,7 +4,7 @@ export function LoginPage() {
   return (
     <PlaceholderPage
       title="Log in"
-      description="The sign-in form and authentication state will be implemented in a later milestone."
+      description="The sign-in form will be implemented in the next milestone."
     />
   )
 }

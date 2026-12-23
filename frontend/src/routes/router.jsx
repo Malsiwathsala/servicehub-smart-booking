@@ -20,6 +20,7 @@ import {
 } from '@/features/provider/ProviderPages'
 import { AdminDashboardPage, AdminCategoriesPage } from '@/features/admin/AdminPages'
 import Spinner from '@/components/ui/Spinner'
+import RequireRole from './RequireRole'
 
 const customerLinks = [
   { to: 'dashboard', label: 'Dashboard' },
@@ -40,7 +41,6 @@ const administratorLinks = [
   { to: 'bookings', label: 'Bookings' },
 ]
 
-// Role-specific layouts are routing previews until real access guards are implemented.
 export const router = createBrowserRouter(
   createRoutesFromElements(
     <Route errorElement={<RouteErrorPage />}>
@@ -61,28 +61,34 @@ export const router = createBrowserRouter(
         )}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-      <Route path="customer" element={<DashboardLayout title="Customer" links={customerLinks} />}>
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<CustomerDashboardPage />} />
-        <Route path="bookings" element={<CustomerBookingsPage />} />
-        <Route path="bookings/:bookingId" element={<CustomerBookingDetailsPage />} />
+      <Route element={<RequireRole role="CUSTOMER" />}>
+        <Route path="customer" element={<DashboardLayout title="Customer" links={customerLinks} />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<CustomerDashboardPage />} />
+          <Route path="bookings" element={<CustomerBookingsPage />} />
+          <Route path="bookings/:bookingId" element={<CustomerBookingDetailsPage />} />
+        </Route>
       </Route>
-      <Route path="provider" element={<DashboardLayout title="Provider" links={providerLinks} />}>
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<ProviderDashboardPage />} />
-        <Route path="profile" element={<ProviderProfilePage />} />
-        <Route path="services" element={<ProviderServicesPage />} />
-        <Route path="availability" element={<ProviderAvailabilityPage />} />
-        <Route path="bookings" element={<ProviderBookingsPage />} />
+      <Route element={<RequireRole role="PROVIDER" />}>
+        <Route path="provider" element={<DashboardLayout title="Provider" links={providerLinks} />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<ProviderDashboardPage />} />
+          <Route path="profile" element={<ProviderProfilePage />} />
+          <Route path="services" element={<ProviderServicesPage />} />
+          <Route path="availability" element={<ProviderAvailabilityPage />} />
+          <Route path="bookings" element={<ProviderBookingsPage />} />
+        </Route>
       </Route>
-      <Route
-        path="admin"
-        element={<DashboardLayout title="Administrator" links={administratorLinks} />}
-      >
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<AdminDashboardPage />} />
-        <Route path="categories" element={<AdminCategoriesPage />} />
-        <Route path="bookings" element={<AdminBookingsPage />} />
+      <Route element={<RequireRole role="ADMIN" />}>
+        <Route
+          path="admin"
+          element={<DashboardLayout title="Administrator" links={administratorLinks} />}
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboardPage />} />
+          <Route path="categories" element={<AdminCategoriesPage />} />
+          <Route path="bookings" element={<AdminBookingsPage />} />
+        </Route>
       </Route>
     </Route>,
   ),

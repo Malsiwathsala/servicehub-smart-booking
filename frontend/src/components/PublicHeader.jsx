@@ -3,6 +3,7 @@ import { useLocation } from 'react-router'
 import { Menu, X } from 'lucide-react'
 import BrandLink from '@/components/BrandLink'
 import NavigationLink from '@/components/NavigationLink'
+import AccountLinks from '@/features/auth/AccountLinks'
 import { Button, Container, Divider } from '@/components/ui'
 
 function PublicLinks({ onClick }) {
@@ -13,15 +14,6 @@ function PublicLinks({ onClick }) {
       {import.meta.env.DEV && (
         <NavigationLink to="/design-system" onClick={onClick}>UI preview</NavigationLink>
       )}
-    </>
-  )
-}
-
-function AccountLinks({ onClick }) {
-  return (
-    <>
-      <NavigationLink to="/login" variant="outline" onClick={onClick}>Log in</NavigationLink>
-      <NavigationLink to="/register" variant="primary" onClick={onClick}>Get started</NavigationLink>
     </>
   )
 }

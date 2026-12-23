@@ -1,4 +1,4 @@
-﻿# ServiceHub
+# ServiceHub
 
 ServiceHub is a full-stack smart service booking platform designed to help customers discover services and schedule appointments with providers. The project includes the Serviva React client, native PostgreSQL backend foundation, authentication and authorization, provider profiles, service categories, public service discovery, provider availability and appointment booking.
 
@@ -105,7 +105,7 @@ npm run dev
 
 Open `http://localhost:5173`. Vite proxies requests under `/api` to the local backend, so `http://localhost:5173/api/health` also works with both servers running.
 
-The frontend uses React Router with nested public and dashboard layouts. Services, authentication, customer, provider and administrator routes currently display placeholders. The role-specific layouts are routing previews until authentication state and route guards are implemented in milestone 5.5.
+The frontend uses React Router with nested public and dashboard layouts. Services, authentication, customer, provider and administrator routes currently display placeholders. Role-specific layouts now require a verified session and matching role. Login and registration forms remain placeholders until milestone 5.6. See [frontend authentication](docs/frontend-authentication.md).
 
 The Serviva light-theme design system uses semantic Tailwind tokens, locally bundled Inter, Lucide icons and reusable UI components. Open `http://localhost:5173/design-system` during frontend development to preview the components. The showcase is excluded from production routing. See [design-system documentation](docs/design-system.md) for usage and accessibility conventions.
 
@@ -142,13 +142,15 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 5.2 Serviva design system, reusable UI components and development-only showcase implemented.
 - Phase 5.3 responsive public navigation and shared website footer implemented.
 - Phase 5.4 Serviva landing page, category presentation and search navigation implemented.
-- React authentication, management and booking screens remain future work.
+- Phase 5.5 frontend API client, session restoration and role-based route guards implemented.
+- Login and registration forms, management and booking screens remain future work.
 
 ### Verify builds
 
 From the repository root:
 
 ```sh
+npm --prefix frontend test
 npm --prefix frontend run build
 mvn -f backend/pom.xml verify
 ```

@@ -1,28 +1,32 @@
-import { Outlet } from 'react-router'
-import BrandLink from '@/components/BrandLink'
-import NavigationLink from '@/components/NavigationLink'
+import { useEffect, useRef } from 'react'
+import { Outlet, useLocation, useNavigationType } from 'react-router'
+import PublicHeader from '@/components/PublicHeader'
+import PublicFooter from '@/components/PublicFooter'
 import Container from '@/components/ui/Container'
 
 export default function PublicLayout() {
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  const previousKey = useRef(location.key)
+  const mainRef = useRef(null)
+
+  useEffect(() => {
+    if (previousKey.current === location.key) return
+    previousKey.current = location.key
+
+    if (navigationType !== 'POP') {
+      window.scrollTo(0, 0)
+    }
+    mainRef.current?.focus({ preventScroll: true })
+  }, [location.key, navigationType])
+
   return (
-    <div className="min-h-screen bg-canvas text-foreground">
-      <header className="border-b border-line bg-surface">
-        <Container className="flex flex-wrap items-center justify-between gap-4 py-4">
-          <BrandLink />
-          <nav aria-label="Public navigation" className="flex flex-wrap gap-1">
-            <NavigationLink to="/" end>
-              Home
-            </NavigationLink>
-            <NavigationLink to="/services">Services</NavigationLink>
-            <NavigationLink to="/login">Log in</NavigationLink>
-            <NavigationLink to="/register">Register</NavigationLink>
-            {import.meta.env.DEV && <NavigationLink to="/design-system">UI preview</NavigationLink>}
-          </nav>
-        </Container>
-      </header>
-      <Container as="main" className="py-10 sm:py-14">
+    <div className="flex min-h-screen min-h-dvh flex-col bg-canvas text-foreground">
+      <PublicHeader />
+      <Container as="main" ref={mainRef} tabIndex={-1} className="flex-1 py-10 sm:py-14">
         <Outlet />
       </Container>
+      <PublicFooter />
     </div>
   )
 }

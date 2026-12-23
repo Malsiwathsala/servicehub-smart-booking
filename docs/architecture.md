@@ -63,6 +63,8 @@ The public `VITE_API_BASE_URL` configuration defaults to `/api` in `src/lib/conf
 
 Milestone 5.2 adds semantic light-theme tokens in `src/index.css` and the Tailwind theme, and reusable primitives under `src/components/ui/`. Public and dashboard layout foundations share these tokens and components. The development-only `/design-system` route previews the primitives; its page is lazy-loaded in development and excluded from production routing. See [design-system documentation](design-system.md).
 
+Milestone 5.3 integrates `PublicHeader` and `PublicFooter` into `PublicLayout`. The sticky header uses guest navigation with active route states and a mobile disclosure below the `md` breakpoint. The disclosure closes on link selection, Escape, focus leaving the header or a change to desktop width. Public navigation focuses the main content after route changes; scroll padding accounts for the sticky header. The flex layout keeps the footer at the bottom on short pages while permitting normal scrolling on long pages. Footer links use only implemented routes. Dashboard layouts remain separate, and authentication state is deferred to milestone 5.5.
+
 ## Spring Profiles
 
 | Profile | Purpose |

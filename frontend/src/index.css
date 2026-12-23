@@ -44,6 +44,10 @@
     @apply min-h-screen bg-canvas font-sans text-foreground antialiased;
   }
 
+  html:has(.public-header) {
+    @apply scroll-pt-20 md:scroll-pt-24;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;

@@ -1,14 +1,7 @@
 import { Link, useParams } from 'react-router'
 import PlaceholderPage from '@/components/PlaceholderPage'
 
-export function ServicesPage() {
-  return (
-    <PlaceholderPage
-      title="Services"
-      description="Service discovery, search and filters will be implemented in a later milestone."
-    />
-  )
-}
+export { default as ServicesPage } from './ServiceDiscoveryPage'
 
 export function ServiceDetailsPage() {
   const { serviceId } = useParams()

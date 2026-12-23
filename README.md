@@ -105,13 +105,13 @@ npm run dev
 
 Open `http://localhost:5173`. Vite proxies requests under `/api` to the local backend, so `http://localhost:5173/api/health` also works with both servers running.
 
-The frontend uses React Router with nested public and dashboard layouts. Services, customer, provider and administrator workspace routes currently display placeholders. Role-specific layouts now require a verified session and matching role. Login and registration pages are fully connected to the authentication API. See [frontend authentication](docs/frontend-authentication.md).
+The frontend uses React Router with nested public and dashboard layouts. The public service discovery route uses the backend catalog; service details and customer, provider and administrator workspace routes still display placeholders. Role-specific layouts now require a verified session and matching role. Login and registration pages are fully connected to the authentication API. See [frontend authentication](docs/frontend-authentication.md).
 
 The Serviva light-theme design system uses semantic Tailwind tokens, locally bundled Inter, Lucide icons and reusable UI components. Open `http://localhost:5173/design-system` during frontend development to preview the components. The showcase is excluded from production routing. See [design-system documentation](docs/design-system.md) for usage and accessibility conventions.
 
 Public routes share a sticky responsive header and footer, with guest login and registration links and a keyboard-accessible mobile navigation disclosure. Short pages keep the footer at the bottom of the viewport. Dashboard layouts retain their existing preview structure.
 
-The Serviva home page now includes a hero search, the seven seeded service categories, an explanation of the booking journey and a provider registration call to action. It uses static category presentation and navigates through URL parameters; live discovery and booking screens remain future milestones. See [landing page architecture and assets](docs/landing-page.md) for the query contracts and image provenance.
+The Serviva home page now includes a hero search, the seven seeded service categories, an explanation of the booking journey and a provider registration call to action. It uses static category presentation and navigates through URL parameters; live discovery is connected and booking screens remain future milestones. See [landing page architecture and assets](docs/landing-page.md) for the query contracts and image provenance.
 
 The frontend API base URL defaults to `/api`. Set `VITE_API_BASE_URL` in `frontend/.env.local` only if a different public API base URL is required. See [frontend/.env.example](frontend/.env.example). Vite exposes this value to the browser, so never put credentials or signing secrets in `VITE_` variables. Keep `/api` for same-origin deployments and the existing development proxy.
 
@@ -126,6 +126,8 @@ Public registration supports CUSTOMER and PROVIDER roles. Login returns a 15-min
 ### Provider and service management
 
 Providers can maintain their profile and manage their services. Administrators manage categories, and public clients can browse active services and provider profiles with PostgreSQL search, filters, sorting and pagination. See [Service management API](docs/service-management.md) for endpoints, validation, authorization and category seeding.
+
+The frontend discovery page uses public category and service endpoints, shareable URL filters and server-side pagination. See [service discovery](docs/service-discovery.md).
 
 ### Availability and bookings
 
@@ -144,6 +146,7 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 5.4 Serviva landing page, category presentation and search navigation implemented.
 - Phase 5.5 frontend API client, session restoration and role-based route guards implemented.
 - Phase 5.6 responsive login and registration pages, validation and role-based navigation implemented.
+- Phase 5.7 public service discovery, server-side search, filters, sorting and pagination implemented.
 - Customer, provider and administrator management and booking screens remain future work.
 
 ### Verify builds

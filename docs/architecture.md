@@ -29,7 +29,7 @@ All modules live under `com.servicehub.api`:
 | `search` | Future `pgvector` semantic / hybrid search port | Planned (Phase 8) |
 
 ### Boundary Rules
-1. Modules communicate via public service interfaces and DTOs â€” never directly through another module's JPA repositories or entities.
+1. Modules communicate via public service interfaces and DTOs Ã¢â‚¬â€ never directly through another module's JPA repositories or entities.
 2. Cross-module side effects (such as notifications and emails) use Spring application events with `@TransactionalEventListener(phase = AFTER_COMMIT)`.
 3. Package-private visibility is preferred for controllers, entities, and repositories.
 
@@ -57,7 +57,7 @@ Use `@/` (Vite alias for `src/`) for imports across directories and relative imp
 | Administrator | `/admin/dashboard`, `/admin/categories`, `/admin/bookings` |
 | System | `/403`, catch-all 404 |
 
-The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Layouts and client-side navigation are implemented. Service and workspace feature routes show clearly identified placeholders. Milestone 5.5 adds authentication state and role guards to dashboard URLs. Milestone 5.6 implements the public login and registration pages with the shared authentication context, backend-aligned validation and verified role-based navigation. Backend authorization remains the source of truth.
+The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Layouts and client-side navigation are implemented. Service detail and workspace feature routes show clearly identified placeholders. Milestone 5.5 adds authentication state and role guards to dashboard URLs. Milestone 5.6 implements the public login and registration pages with the shared authentication context, backend-aligned validation and verified role-based navigation. Backend authorization remains the source of truth.
 
 The public `VITE_API_BASE_URL` configuration defaults to `/api` in `src/lib/config.js`. The Vite development proxy continues forwarding `/api` to the backend. The Fetch client uses this configuration and attaches credentials only to the appropriate API requests. Use `frontend/.env.local` to override the public URL if necessary and keep credentials outside all `VITE_` variables. Production hosting must provide an SPA history fallback to `index.html` for frontend routes while proxying API requests separately.
 
@@ -65,7 +65,9 @@ Milestone 5.2 adds semantic light-theme tokens in `src/index.css` and the Tailwi
 
 Milestone 5.3 integrates `PublicHeader` and `PublicFooter` into `PublicLayout`. The sticky header uses authentication-aware navigation with active route states and a mobile disclosure below the `md` breakpoint. The disclosure closes on link selection, Escape, focus leaving the header or a change to desktop width. Public navigation focuses the main content after route changes; scroll padding accounts for the sticky header. The flex layout keeps the footer at the bottom on short pages while permitting normal scrolling on long pages. Footer links use only implemented routes. Dashboard layouts remain separate and share authentication account actions.
 
-Milestone 5.4 implements the home page as a composition of landing feature components in `src/features/landing/`. The hero submits a trimmed search to `/services?q=...`, category cards navigate with seeded `categoryId` values, and the provider CTA supplies `/register?role=PROVIDER`. These are navigation contracts for milestones 5.6 and 5.7. The home page uses static category presentation and a locally authored, lightweight SVG illustration while API-driven discovery and booking UI remain future work. See [landing page documentation](landing-page.md).
+Milestone 5.4 implements the home page as a composition of landing feature components in `src/features/landing/`. The hero submits a trimmed search to `/services?q=...`, category cards navigate with seeded `categoryId` values, and the provider CTA supplies `/register?role=PROVIDER`. These are navigation contracts for milestones 5.6 and 5.7. The home page uses static category presentation and a locally authored, lightweight SVG illustration while booking UI remains future work. See [landing page documentation](landing-page.md).
+
+Milestone 5.7 connects the public services route to the catalog API. URL parameters hold committed search and filter state, while the server handles filtering, sorting, visibility and pagination. Reusable service cards and independent category/result request states render the public DTOs without requiring authentication. See [service discovery](service-discovery.md).
 
 ## Spring Profiles
 

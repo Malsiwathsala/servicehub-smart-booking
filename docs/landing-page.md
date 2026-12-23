@@ -1,10 +1,10 @@
-﻿# Serviva landing page
+# Serviva landing page
 
 Milestone 5.4 implements the public home page using the existing Serviva design system, public header and footer. The landing route composes HeroSection, ServiceCategorySection, HowItWorksSection, PlatformBenefitsSection and ProviderCTASection from frontend/src/features/landing. ServiceCategoryCard is the reusable category navigation component. The hero uses the shared Input and Button primitives, and the booking journey uses Card.
 
 ## Navigation contracts
 
-| Action | Destination | Future integration |
+| Action | Destination | Integration |
 | --- | --- | --- |
 | Search | /services?q=<encoded search> | Milestone 5.7 reads q and forwards it to GET /api/services |
 | Empty search | /services | Milestone 5.7 shows unfiltered active services |
@@ -12,7 +12,7 @@ Milestone 5.4 implements the public home page using the existing Serviva design 
 | View all services | /services | Milestone 5.7 connects live discovery |
 | Become a provider | /register?role=PROVIDER | Milestone 5.6 preselects the PROVIDER registration role |
 
-The hero trims the search term, limits the input to 200 characters and uses URLSearchParams for encoding. The services and registration routes are existing placeholders in this milestone. The query parameters express navigation intent; no service results or registration submissions are simulated. The backend allows CUSTOMER and PROVIDER registration roles only. The frontend registration integration must validate role inputs against these supported values.
+The hero trims the search term, limits the input to 200 characters and uses URLSearchParams for encoding. Milestones 5.6 and 5.7 connect these registration and service discovery routes to the backend. The backend allows CUSTOMER and PROVIDER registration roles only. The frontend registration integration must validate role inputs against these supported values.
 
 ## Category presentation
 
@@ -28,7 +28,7 @@ The seven entries in frontend/src/features/landing/serviceCategories.js are stat
 | Professional Consultations | 33000000-0000-4000-8000-000000000006 |
 | IT and Technical Support | 33000000-0000-4000-8000-000000000007 |
 
-These entries describe the seeded catalog and do not indicate current service availability or live category status. In milestone 5.7, fetch active categories from GET /api/categories, reconcile the links against the returned IDs and render appropriate loading, empty and error states. The backend remains the source of truth for visibility and filters.
+These entries describe the seeded catalog and do not indicate current service availability or live category status. Milestone 5.7 fetches active categories from GET /api/categories on the discovery page, reconciles selected category IDs against those results and handles loading, empty and error states. The backend remains the source of truth for visibility and filters.
 
 The booking journey describes the actual backend lifecycle: customers request appointments, providers confirm them, and eligible bookings may be cancelled or rescheduled. The benefits section identifies implemented backend capabilities and the frontend integration still to come.
 
@@ -41,4 +41,4 @@ The illustration is decorative thematic artwork rather than an actual booking, s
 
 ## Verification
 
-Run npm ci and npm run build in frontend, then use npm run dev to check the home page at mobile, tablet and desktop sizes. Verify search/category/provider link destinations, focus, image loading, existing routes and reduced-motion behavior. Live services, provider availability calendars and authentication are outside this milestone.
+Run npm ci and npm run build in frontend, then use npm run dev to check the home page at mobile, tablet and desktop sizes. Verify search/category/provider link destinations, focus, image loading, existing routes and reduced-motion behavior. Live discovery and authentication were connected in milestones 5.7 and 5.6. Provider availability calendars remain future work.

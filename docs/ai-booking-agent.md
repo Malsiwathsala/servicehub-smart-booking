@@ -1,6 +1,6 @@
 # Serviva booking assistant
 
-Phase 9.1 adds a non-streaming customer API. The React interface belongs to Phase 9.2. The AI module uses Spring AI 2.0.4 and its Google GenAI starter, which resolves Google GenAI Java SDK 1.65.0. The application retains Spring Boot 4.1.2, Spring Framework 7.0.10 and Java 21. Spring AI 2.0 supports the Boot 4.1 line. Its 2.0.4 release was built against Boot 4.1.4. [Compatibility](https://docs.spring.io/spring-ai/reference/2.0/getting-started.html) · [Release notes and security fixes](https://spring.io/blog/2026/12/18/spring-ai-2-1-1-and-2-0-4-available-now/) · [Google GenAI integration](https://docs.spring.io/spring-ai/reference/2.0/api/chat/google-genai-chat.html)
+Phase 9.1 adds a non-streaming customer API. Phase 9.2 adds the customer-only React chat interface at `/customer/assistant`. The AI module uses Spring AI 2.0.4 and its Google GenAI starter, which resolves Google GenAI Java SDK 1.65.0. The application retains Spring Boot 4.1.2, Spring Framework 7.0.10 and Java 21. Spring AI 2.0 supports the Boot 4.1 line. Its 2.0.4 release was built against Boot 4.1.4. [Compatibility](https://docs.spring.io/spring-ai/reference/2.0/getting-started.html) · [Release notes and security fixes](https://spring.io/blog/2026/12/18/spring-ai-2-1-1-and-2-0-4-available-now/) · [Google GenAI integration](https://docs.spring.io/spring-ai/reference/2.0/api/chat/google-genai-chat.html)
 
 ## Configuration and provider privacy
 
@@ -46,6 +46,16 @@ All paths below are under `/api/customer/ai` and require a valid CUSTOMER sessio
 | POST | `/actions/{id}/dismiss` |
 
 Messages include stable sequence, role, status, visible plain text and timestamp. Assistant metadata contains a response type, typed facts from tools, an optional proposal ID and an explicit mutation flag. Confirmation returns the booking ID, actual status, exact start and end instants and lifecycle event ID. Clients should handle 409 for stale or conflicting changes, 429 for local usage limits, 503 for unavailable generation or upstream quota, and 504 for generation timeout.
+
+## Frontend chat interface (Phase 9.2)
+
+The React client exposes the assistant at `/customer/assistant` inside the existing `CUSTOMER`-guarded workspace layout (`DashboardLayout`). All code is JavaScript/JSX under `frontend/src/features/assistant/`:
+
+- `assistantApi.js`: reuses the authenticated `api` client for all `/api/customer/ai/**` endpoints, validates response shapes, generates UUID `requestId` values, and maps HTTP `400`, `401`, `403`, `404`, `409`, `429`, `502`, `503`, `504`, and network errors to clear recovery actions.
+- `ConversationSidebar.jsx`: supports creating, selecting, renaming, deleting (with confirmation dialog), and paginating conversations, with a collapsible drawer on mobile viewports.
+- `AssistantCards.jsx`: renders plain-text structured cards for `SERVICES`, `SERVICE`, `PROVIDER`, `COMPARISON`, `AVAILABILITY`, `BOOKINGS`, and `BOOKING` tool outputs without HTML injection, preserving `Unrated` services and linking to existing Serviva pages.
+- `ActionProposalCard.jsx`: loads authoritative proposal state from `GET /api/customer/ai/actions/{id}`, displays exact terms, timezone, and expiry, provides **Dismiss**, and opens an explicit confirmation dialog that sends `address`, `notes`, or cancellation `reason` directly to `/confirm` (never through chat).
+- `AssistantPage.jsx`: syncs the active conversation ID to `?conversation=` so refreshes restore history, prevents stale responses from leaking across conversation switches, reuses `requestId` on network retries while issuing a fresh UUID for uncertain upstream failures (`409`/`504`), supports English and Sinhala text, surfaces the privacy notice and disabled-assistant state, auto-scrolls new messages while respecting `prefers-reduced-motion`, and announces status/errors to screen readers.
 
 ## Verification and live smoke test
 

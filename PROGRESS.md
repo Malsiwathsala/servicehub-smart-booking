@@ -18,9 +18,9 @@ Active branch: `feature/ai-booking-agent` (branched from `main` at `341f288`)
 | Phase 7 | Administrator dashboard (users, provider restrictions, categories, analytics, audit, `V5`) | `4c92c04` |
 | Phase 8 | Verified customer ratings, reviews, summaries, discovery rating filters & moderation (`V6`) | `f88c3e1` |
 
-## Current Milestone — Phase 9.1 (Uncommitted on `feature/ai-booking-agent`)
+## Completed on `feature/ai-booking-agent`
 
-**Status:** Complete and verified locally (ready for manual review and commit). **Not yet committed.**
+### Phase 9.1 — AI Booking Assistant Backend (Committed: `746e194`)
 
 ### Implemented Scope
 - **AI booking assistant backend (`backend/src/main/java/com/servicehub/api/ai/`):**
@@ -71,16 +71,32 @@ Active branch: `feature/ai-booking-agent` (branched from `main` at `341f288`)
 - **Executed & passing:** `AiIntegrationTest` (deterministic fake `AiModel` wired into the full Spring Boot + PostgreSQL 17 + Spring Security + real tool callbacks + transactional confirmation stack) and `GeminiModelTest` (mocked `GoogleGenAiChatModel` verifying Developer API client construction, unregistered tool rejection, and tool-round budget enforcement).
 - **NOT executed:** No live call to the Google Gemini Developer API was made (`GEMINI_API_KEY` was not configured for live smoke testing). Follow the live smoke test procedure in [docs/ai-booking-agent.md](docs/ai-booking-agent.md#verification-and-live-smoke-test) against `servicehub_test` with synthetic data before relying on live Gemini behavior.
 
+### Phase 9.2 — Serviva AI Booking Assistant Frontend (Uncommitted on `feature/ai-booking-agent`)
+
+**Status:** Complete and verified locally (ready for manual review and commit). **Not yet committed.**
+
+#### Implemented Scope (JavaScript & JSX only)
+- Added protected customer-only route `/customer/assistant` and **AI Assistant** navigation link in [router.jsx](frontend/src/routes/router.jsx) (lazy-loaded chunk).
+- Created `frontend/src/features/assistant/`:
+  - `assistantApi.js`: validated wrappers over `/api/customer/ai/**` using the existing authenticated `api` client, UUID `requestId` generator, and friendly error mapping (`400`, `401`, `403`, `404`, `409`, `429`, `502`, `503`, `504`, network).
+  - `ConversationSidebar.jsx`: create, select, paginated `Load more`, rename dialog, and confirmed delete dialog, with collapsible mobile drawer.
+  - `AssistantCards.jsx`: safe plain-text structured cards for `SERVICES`, `SERVICE`, `PROVIDER`, `COMPARISON`, `AVAILABILITY`, `BOOKINGS`, and `BOOKING` (no HTML injection, `Unrated` preserved for null ratings, separate currencies displayed cleanly, links to existing Serviva routes).
+  - `ActionProposalCard.jsx`: fetches authoritative state from `GET /api/customer/ai/actions/{id}`, displays exact terms, timezone, and expiry, provides **Dismiss**, and opens an explicit confirmation `<Dialog>` collecting `address`, `notes`, or cancellation `reason` directly for `/confirm` (never through chat).
+  - `AssistantPage.jsx`: URL-persisted `?conversation=` restore, privacy notice banner, disabled-AI handling, welcome screen with 5 suggested prompts, English & Sinhala support, auto-scroll respecting `prefers-reduced-motion`, screen-reader live announcements, duplicate-submission prevention, stale-response protection across conversation switches, and safe retry semantics (`requestId` reused on network retry; fresh UUID on `409`/`504`).
+  - `AssistantPage.test.jsx`: 9 comprehensive Vitest + Testing Library + `axe-core` tests.
+- Updated `README.md`, `docs/ai-booking-agent.md`, and `docs/architecture.md`.
+
+#### Verification Results (Phase 9.2 — 2026-12-24)
+- **Frontend tests (`npm --prefix frontend test`):** `17/17` test files, **`199/199` passed** (`22.24s`), including `AssistantPage.test.jsx` (`9/9` passed, `0` `axe-core` violations).
+- **Frontend production build (`npm --prefix frontend run build`):** passed (`3.43s`; lazy `AssistantPage` chunk `43.62 kB` / `12.33 kB` gzip; entry bundle `387.18 kB` / `120.51 kB` gzip).
+- **Backend verification (`mvn -f backend/pom.xml -o -B verify`, JDK 21, PostgreSQL `17.12` port `5433`):** `BUILD SUCCESS` — **`66/66` passed, `0` failed, `0` errors, `0` skipped** (`1:28 min`).
+- **Mocked vs. live AI verification:** All frontend and backend AI tests use **mocked API responses / deterministic fake `AiModel` / mocked `GoogleGenAiChatModel`**. Live Google Gemini Developer API smoke testing has **not** been executed yet.
+
 ## Remaining Tasks & Backlog
 
-### Next Milestone — Phase 9.2 (Not Started)
-- Build customer-only Serviva AI booking assistant UI in **JavaScript/JSX** (`/customer/assistant`, linked in `router.jsx`):
-  - Conversation list (create, rename, delete, pagination)
-  - Message thread (English & Sinhala safe plain-text rendering, structured `PLATFORM_RESULTS` / `CLARIFICATION` / `ACTION_PROPOSAL` cards)
-  - Privacy notice and disabled-assistant state handling (`GET /api/customer/ai/status`)
-  - Explicit proposal review and confirm/dismiss dialog (sending `address`, `notes`, and cancellation `reason` directly to `/actions/{id}/confirm`)
-  - Duplicate-safe `requestId` UUIDs and user-facing handling for `409`, `429`, `503`, `504`
-  - Vitest + Testing Library + axe accessibility checks and responsive layout verification
+### Post-Phase 9 Follow-Up
+- **Live Gemini API smoke test:** Run the synthetic verification procedure in [docs/ai-booking-agent.md](docs/ai-booking-agent.md#verification-and-live-smoke-test) against `servicehub_test` with an unbilled Gemini API key.
+- **Browser / visual QA:** Run desktop/mobile responsive checks (`320`–`1920px`), keyboard flow, and real Sinhala font rendering check in a live browser.
 
 ### Known Issues & Deferred Backlog
 - **Backend dependency advisories (documented in [docs/frontend-testing-and-quality-assurance.md](docs/frontend-testing-and-quality-assurance.md#dependency-and-security-review)):** `tomcat-embed-core` `11.0.27` (patched `11.0.29`), `spring-boot-security` `4.1.2` (patched `4.1.3`), `spring-security-web` `7.1.2` (patched `7.1.3`). Review and upgrade before public deployment.
@@ -90,6 +106,6 @@ Active branch: `feature/ai-booking-agent` (branched from `main` at `341f288`)
   - `search` (future semantic/hybrid search)
   - Provider replies on customer reviews
 - **Minor existing documentation drift:**
-  - `docs/architecture.md` line 11 still lists `Vitest (planned)` and line 31 contains a mojibake dash (`ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â`).
+  - `docs/architecture.md` line 31 contains a mojibake dash (`ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â`).
   - `FlywayMigrationIntegrationTest` currently checks migrations `1`–`4` explicitly rather than asserting `1`–`8`.
 - **Ops & release readiness:** CI/CD workflow, production deployment configuration (`prod` profile), live Gemini smoke test, and physical mobile / Safari / screen-reader QA.

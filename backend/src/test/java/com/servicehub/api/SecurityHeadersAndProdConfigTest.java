@@ -52,5 +52,8 @@ class SecurityHeadersAndProdConfigTest extends PostgresIntegrationTestBase {
         assertThat(props.getProperty("spring.datasource.username")).isEqualTo("${DB_USERNAME}");
         assertThat(props.getProperty("spring.datasource.password")).isEqualTo("${DB_PASSWORD}");
         assertThat(props.getProperty("app.cors.allowed-origins")).isEqualTo("${CORS_ALLOWED_ORIGINS}");
+        assertThat(props.getProperty("server.shutdown")).isEqualTo("graceful");
+        assertThat(props.getProperty("spring.datasource.hikari.maximum-pool-size")).isEqualTo("10");
+        assertThat(props.getProperty("server.compression.enabled")).isEqualTo("true");
     }
 }

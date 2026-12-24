@@ -134,9 +134,7 @@ Active branch: `feature/testing-security-deployment` (branched from `main` at `7
   - Console errors: only the 6 expected pre-login `401 (Unauthorized)` refresh probes across unauthenticated browser contexts (`0` JS/React/5xx errors).
   - Cleanup verified: `CLEANUP_LEFTOVER_USERS=0`. Temporary QA servers stopped.
 
-### Phase 10.2 — Security Hardening and Dependency Updates (Uncommitted on `feature/testing-security-deployment`)
-
-**Status:** Complete and verified locally (ready for manual review and commit). **Not yet committed.** Live Gemini API verification remains deferred (keep `AI_ENABLED=false` in production).
+### Phase 10.2 — Security Hardening and Dependency Updates (Committed: `e4aa0b1`)
 
 #### Changes Implemented
 - **Backend dependency upgrade (`backend/pom.xml`):** Upgraded `spring-boot-starter-parent` **`4.1.2` → `4.1.4`** (exact target line for Spring AI `2.0.4`), resolving all 3 previously reported backend advisories via the official BOM (no manual overrides):
@@ -158,6 +156,41 @@ Active branch: `feature/testing-security-deployment` (branched from `main` at `7
 - **Frontend (`npm --prefix frontend test`, mocked API):** **`17/17` files, `200/200` passed** (`15.25s`).
 - **Frontend production build (`npm --prefix frontend run build`):** **Passed** (`3.52s`; lazy `AssistantPage` `43.18 kB` / `12.18 kB` gzip; entry `387.18 kB` / `120.49 kB` gzip).
 - **Browser smoke test against hardened Spring Boot `4.1.4` API:** **`16/16` checks passed, `0/84` horizontal overflows, `0` `axe-core` violations, `CLEANUP_LEFTOVER_USERS=0`**. Temporary QA servers stopped.
+
+### Phase 10.3 — Performance and Reliability Optimization (Uncommitted on `feature/testing-security-deployment`)
+
+**Status:** Complete and verified locally (ready for manual review and commit). **Not yet committed.** Live Gemini API verification remains deferred (keep `AI_ENABLED=false` in production).
+
+#### Baseline Benchmarks (`servicehub_test`, PostgreSQL `17.12`, JDK 21, local loopback)
+- **Cold backend startup:** `16,494 ms` (`16.5 s`), RSS `453.7 MB` → post-bench `468.1 MB`.
+- **Cold `/api/services?page=0&size=12`:** `120 ms`.
+- **Warmed-up API latency & throughput (0 errors across all runs):**
+  - `GET /api/health`: `c=1` avg `3.45 ms` / p95 `5.41 ms` (`65.5 rps`); `c=5` avg `3.01 ms` / p95 `5.14 ms` (`295.5 rps`); `c=10` avg `3.07 ms` / p95 `5.31 ms` (`254.2 rps`); `c=20` avg `4.04 ms` / p95 `11.99 ms` (`269.5 rps`).
+  - `GET /api/services?page=0&size=12`: `c=1` avg `5.36 ms` / p95 `11.62 ms` (`113.2 rps`); `c=5` avg `8.35 ms` / p95 `28.80 ms` (`211.6 rps`); `c=10` avg `6.06 ms` / p95 `13.69 ms` (`272.4 rps`); `c=20` avg `6.60 ms` / p95 `11.47 ms` (`254.1 rps`).
+  - `GET /api/categories`: `c=1` avg `10.63 ms` / p95 `6.89 ms` (`73.6 rps`); `c=5` avg `5.20 ms` / p95 `7.95 ms` (`208.3 rps`); `c=10` avg `4.76 ms` / p95 `6.98 ms` (`221.2 rps`).
+- **`EXPLAIN ANALYZE` (rolled-back synthetic 200 active services / 10 providers):** `1.977 ms` execution (`top-N heapsort Memory: 26kB`). All existing partial B-tree, `pg_trgm` GIN, and GiST exclusion indexes were audited and confirmed appropriate — **no speculative Flyway migrations added**.
+
+#### Changes Applied
+- **`backend/src/main/resources/application-prod.properties`:** Added graceful shutdown (`server.shutdown=graceful`, `spring.lifecycle.timeout-per-shutdown-phase=20s`), explicit HikariCP pool bounds (`maximum-pool-size=10`, `minimum-idle=2`, `connection-timeout=10000`, `idle-timeout=300000`, `max-lifetime=1800000`), JDBC fetch batching (`hibernate.jdbc.fetch_size=50`), and HTTP JSON compression (`server.compression.enabled=true`, `min-response-size=1024`).
+- **`backend/src/test/java/com/servicehub/api/SecurityHeadersAndProdConfigTest.java`:** Added assertions for graceful shutdown, HikariCP pool size, and compression configuration.
+
+#### Verification Results (Phase 10.3 — 2026-12-25)
+- **Backend (`mvn -f backend/pom.xml -o -B verify`):** `BUILD SUCCESS` — **`68/68` passed, `0` failed, `0` errors, `0` skipped** (`1:05 min`).
+- **Frontend (`npm --prefix frontend test`):** **`17/17` files, `200/200` passed** (`24s` incl. build).
+- **Frontend production build (`npm --prefix frontend run build`):** **Passed** (`3.32s`; entry `387.18 kB` / `120.49 kB` gzip; lazy `AssistantPage` `43.18 kB` / `12.18 kB` gzip — unchanged from baseline).
+- **Browser smoke test (`dev` profile, `servicehub_test`, `AI_ENABLED=false`, `.cache/phase-10.1/e2e.mjs`):** **`16/16` checks passed, `0/84` horizontal overflows, `0` `axe-core` violations, `CLEANUP_LEFTOVER_USERS=0`**.
+- **Production profile live checks (`--spring.profiles.active=prod`, `servicehub_test`, `AI_ENABLED=false`):**
+  - OpenAPI/Swagger disabled: `/v3/api-docs` → **`HTTP 404`**, `/swagger-ui.html` → **`HTTP 404`**.
+  - Actuator health: `/actuator/health` → **`HTTP 200`** (`{"groups":["liveness","readiness"],"status":"UP"}`).
+  - **Actual HTTP gzip compression (`GET /api/categories`):** `1,168` chars uncompressed → **`402` bytes** with `Content-Encoding: gzip` (**`65.6%` reduction**); `Vary` includes `accept-encoding`; `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy` confirmed on live response.
+  - **HikariCP initialization verified in startup logs:** `maximumPoolSize=10`, `minimumIdle=2`, `connectionTimeout=10000`, `idleTimeout=300000`, `maxLifetime=1800000`, `HikariPool-1 - Start completed`.
+  - **Before (`dev`) vs. After (`prod` w/ gzip + HikariCP DEBUG logs) benchmarks (`0` errors across all runs):**
+    - RSS: `453.7 → 468.1 MB` (`dev`) vs. `442.5 → 451.2 MB` (`prod`).
+    - Startup: `16.5 s` (`dev`) vs. `43.0 s` (`prod` with HikariCP DEBUG logging).
+    - `GET /api/services?page=0&size=12` (`c=10`): `avg 6.06 ms / p95 13.69 ms (272.4 rps)` (`dev`) vs. `avg 14.99 ms / p95 42.26 ms (107.9 rps)` (`prod`).
+    - `GET /api/categories` (`c=10`): `avg 4.76 ms / p95 6.98 ms (221.2 rps)` (`dev`) vs. `avg 11.87 ms / p95 18.43 ms (109.6 rps)` (`prod` gzip).
+  - **Graceful shutdown limitation:** `server.shutdown=graceful` and `20s` timeout are configured and asserted in unit/config tests. Live POSIX `SIGTERM` in-flight drain was **not executed** on Windows because PowerShell `Stop-Process` terminates processes abruptly (`TerminateProcess`); verify live `SIGTERM` drain in Linux/staging during Phase 10.4.
+- **Reserved for Phase 10.4:** CI/CD workflow, production deployment, HTTPS reverse-proxy CSP for SPA assets, live `SIGTERM` graceful-shutdown verification, and deferred live Gemini API verification.
 
 ## Remaining Tasks & Backlog
 

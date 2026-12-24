@@ -71,9 +71,7 @@ Active branch: `feature/ai-booking-agent` (branched from `main` at `341f288`)
 - **Executed & passing:** `AiIntegrationTest` (deterministic fake `AiModel` wired into the full Spring Boot + PostgreSQL 17 + Spring Security + real tool callbacks + transactional confirmation stack) and `GeminiModelTest` (mocked `GoogleGenAiChatModel` verifying Developer API client construction, unregistered tool rejection, and tool-round budget enforcement).
 - **NOT executed:** No live call to the Google Gemini Developer API was made (`GEMINI_API_KEY` was not configured for live smoke testing). Follow the live smoke test procedure in [docs/ai-booking-agent.md](docs/ai-booking-agent.md#verification-and-live-smoke-test) against `servicehub_test` with synthetic data before relying on live Gemini behavior.
 
-### Phase 9.2 — Serviva AI Booking Assistant Frontend (Uncommitted on `feature/ai-booking-agent`)
-
-**Status:** Complete and verified locally (ready for manual review and commit). **Not yet committed.**
+### Phase 9.2 — Serviva AI Booking Assistant Frontend (Committed: `709db34`)
 
 #### Implemented Scope (JavaScript & JSX only)
 - Added protected customer-only route `/customer/assistant` and **AI Assistant** navigation link in [router.jsx](frontend/src/routes/router.jsx) (lazy-loaded chunk).
@@ -91,6 +89,29 @@ Active branch: `feature/ai-booking-agent` (branched from `main` at `341f288`)
 - **Frontend production build (`npm --prefix frontend run build`):** passed (`3.43s`; lazy `AssistantPage` chunk `43.62 kB` / `12.33 kB` gzip; entry bundle `387.18 kB` / `120.51 kB` gzip).
 - **Backend verification (`mvn -f backend/pom.xml -o -B verify`, JDK 21, PostgreSQL `17.12` port `5433`):** `BUILD SUCCESS` — **`66/66` passed, `0` failed, `0` errors, `0` skipped** (`1:28 min`).
 - **Mocked vs. live AI verification:** All frontend and backend AI tests use **mocked API responses / deterministic fake `AiModel` / mocked `GoogleGenAiChatModel`**. Live Google Gemini Developer API smoke testing has **not** been executed yet.
+
+### Phase 9.3 — AI Booking Agent Integration and Final Verification (Uncommitted on `feature/ai-booking-agent`)
+
+**Status:** Automated regression suites, frontend reliability fix, real headless Edge browser verification (plus 4 UI/layout fixes), and live HTTP smoke testing are complete. **Remaining blocker before marking Phase 9 complete:** Live Google Gemini Developer API verification (`GEMINI_API_KEY` / `AI_ENABLED` unset locally).
+
+#### Changes Added in Phase 9.3
+- `backend/src/test/java/com/servicehub/api/ai/AiIntegrationTest.java`: verified foreign users receive `404` on `/actions/{id}/dismiss`, owners can dismiss (`204`), and dismissed proposals cannot be confirmed (`409`) with zero bookings created.
+- `frontend/src/features/assistant/AssistantPage.test.jsx`: verified `ADMIN` is blocked from `/customer/assistant` (`Access denied`), `RESCHEDULE` confirmation dialog sends address directly to `/confirm`, and double-clicks issue only one confirmation request.
+- `frontend/src/features/services/PublicResourcePages.test.jsx`: fixed intermittent `Found multiple elements with the text: Colombo` race condition (both `profile.city` and `service.serviceLocation` are `'Colombo'`) by scoping the `profile.city` assertion to the provider header container (`within(heading.parentElement)`).
+- `frontend/src/features/assistant/AssistantCards.jsx`, `AssistantPage.jsx`, `ActionProposalCard.jsx`: fixed 4 UI issues caught during real Edge visual inspection (narrow service card title letter-by-letter wrapping, shrunk composer `<Textarea>`, duplicate icon inside Privacy notice alert, and cramped fixed desktop chat pane height).
+
+#### Verification Results (Phase 9.3 — 2026-12-24)
+- **Automated backend (`mvn -f backend/pom.xml -o -B verify`, JDK 21, PostgreSQL `17.12` port `5433`):** `BUILD SUCCESS` — **`66/66` passed, `0` failed, `0` errors, `0` skipped**.
+  - *Mocked AI tests:* `AiIntegrationTest` (`6/6`, deterministic fake `AiModel` + real PostgreSQL/security/tools/transactions) and `GeminiModelTest` (`2/2`, mocked `GoogleGenAiChatModel`).
+- **Automated frontend (`npm --prefix frontend test`, mocked API):** **`17/17` files, `200/200` passed in a single run** (`40.69s`), including `PublicResourcePages.test.jsx` (`19/19`) and `AssistantPage.test.jsx` (`10/10`, `0` `axe-core` violations).
+- **Frontend production build (`npm --prefix frontend run build`):** **Passed** (`8.10s`; lazy `AssistantPage` chunk `43.18 kB` / `12.18 kB` gzip; entry `387.18 kB` / `120.49 kB` gzip).
+- **Real browser verification (headless Microsoft Edge via cached `playwright-core`, `.cache/phase-9.3/browser.mjs`):** **Passed**
+  - *Live API + PostgreSQL (`AI_ENABLED=false`):* guest redirect to `/login`, customer login preserving `/customer/assistant` return URL, Privacy notice & disabled-AI banner, disabled Send button, conversation create → rename to Sinhala+English (`කොළඹ සේවා — Colombo QA`) → full reload restore (`?conversation=`) → delete, mobile drawer toggle at `375px`.
+  - *Mocked AI card/proposal UI pass:* English & Sinhala bubbles, structured service/availability cards, `Create appointment` proposal card, dialog open & `Escape` close.
+  - **`9/9` assertions passed, `0/12` horizontal overflows** across `320`, `375`, `768`, `1024`, `1440`, and `1920px`, **`0` WCAG 2.0/2.1/2.2 A/AA `axe-core` violations** on both `assistant-live-1440` and `assistant-cards-1440`. Only console error was the expected pre-login `401` session refresh check.
+  - Screenshots visually inspected after applying the 4 UI fixes; confirmed clean alignment, full-width composer, readable Sinhala, and zero clipping.
+- **Database cleanup verified:** `leftover_phase93_users = 0`, `leftover_ai_convs = 0` in `servicehub_test`. Temporary QA servers stopped.
+- **Live Gemini API integration tests:** **PENDING (Blocked — Not executed)** — `AI_ENABLED` and `GEMINI_API_KEY` are not configured in `.env` or process environment.
 
 ## Remaining Tasks & Backlog
 

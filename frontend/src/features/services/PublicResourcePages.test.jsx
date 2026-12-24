@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import ServiceDetailsPage from './ServiceDetailsPage'
@@ -168,9 +168,10 @@ describe('service details', () => {
 describe('public provider profile', () => {
   it('maps the public DTO, omits private data and loads a bounded provider service preview', async () => {
     const { requests } = setup({ path: '/providers/' + providerId, profileResponse: () => Response.json({ ...profile, userId: 'private-account-id', email: 'private@example.test', passwordHash: 'private-hash' }) })
-    expect(await screen.findByRole('heading', { name: profile.businessName, level: 1 })).toBeTruthy()
+    const heading = await screen.findByRole('heading', { name: profile.businessName, level: 1 })
+    const header = within(heading.parentElement)
+    expect(header.getByText(profile.city)).toBeTruthy()
     expect(screen.getByText(profile.description)).toBeTruthy()
-    expect(screen.getByText(profile.city)).toBeTruthy()
     expect(screen.getByText(profile.serviceLocation)).toBeTruthy()
     expect(screen.getByText(profile.publicEmail)).toBeTruthy()
     expect(screen.getByText(profile.publicPhone)).toBeTruthy()

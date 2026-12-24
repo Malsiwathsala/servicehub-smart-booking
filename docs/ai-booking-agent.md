@@ -61,6 +61,14 @@ The React client exposes the assistant at `/customer/assistant` inside the exist
 
 Run the Maven suite with Java 21 and the dedicated `localhost:5433/servicehub_test` database. Ordinary tests use a deterministic model or leave AI disabled. Run the frontend suite and production build as regressions. V1–V6 remain unchanged.
 
+### Phase 9.3 verification snapshot (2026-12-24)
+
+- **Automated backend (`mvn -f backend/pom.xml -o -B verify`, PostgreSQL `17.12` port `5433`):** `66/66` passed (`AiIntegrationTest` `6/6` including dismissed-proposal rejection & foreign dismiss `404`; `GeminiModelTest` `2/2`). Both use deterministic/mocked AI transports.
+- **Automated frontend (`npm --prefix frontend test`, mocked API):** `17/17` files, **`200/200` passed in one run** (`40.69s`), including `PublicResourcePages.test.jsx` (`19/19`, Colombo header race fixed) and `AssistantPage.test.jsx` (`10/10`, `0` `axe-core` violations).
+- **Frontend production build:** Passed (`8.10s`, lazy `AssistantPage` chunk `43.18 kB` / `12.18 kB` gzip).
+- **Real browser verification (headless Microsoft Edge via cached `playwright-core`):** Passed `9/9` checks across `320`, `375`, `768`, `1024`, `1440`, and `1920px` with `0` horizontal overflows and `0` WCAG 2.0/2.1/2.2 A/AA `axe-core` violations (live auth/status/conversation CRUD with `AI_ENABLED=false` + mocked card/proposal visual pass). Fixed 4 visual issues discovered in screenshots (service card wrapping, composer `<Textarea>` width, duplicate Privacy icon, and cramped chat pane height). Only console error was the expected pre-login `401`.
+- **Pending external verification:** Live Gemini API calls (`AI_ENABLED`/`GEMINI_API_KEY` unset locally).
+
 For a controlled live run, start a local backend explicitly pointed at the test database. Set the key in the PowerShell process without echoing or saving it to a tracked file:
 
 ```powershell

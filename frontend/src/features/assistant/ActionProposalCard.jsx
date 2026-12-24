@@ -156,7 +156,7 @@ export default function ActionProposalCard({ ownerId, proposalId }) {
   const isOnSite = terms.deliveryMode === 'ON_SITE'
 
   return (
-    <Card className="mt-3 border-primary/30 bg-surface p-4 shadow-none" aria-label="Appointment action proposal">
+    <Card className="mt-3 w-full border-primary/30 bg-surface p-4 shadow-none" aria-label="Appointment action proposal">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <CalendarCheck aria-hidden="true" className="h-4 w-4 text-primary" />

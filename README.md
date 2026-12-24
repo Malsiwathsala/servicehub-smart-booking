@@ -158,6 +158,7 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 8 adds verified customer reviews, public rating summaries and discovery filters, provider feedback, and administrator moderation. See [ratings and reviews](docs/ratings-and-reviews.md).
 - Phase 9.1 adds the customer-only booking assistant backend, with Spring AI, Gemini and explicit appointment confirmation. See [booking assistant setup](docs/ai-booking-agent.md).
 - Phase 9.2 adds the customer-only `/customer/assistant` React chat interface in JavaScript/JSX with conversation management, structured tool cards, English and Sinhala support, privacy notices, safe retries, and explicit appointment confirmation dialogs. See [booking assistant](docs/ai-booking-agent.md#frontend-chat-interface-phase-92).
+- Phase 9.3 adds AI dismissal/reschedule/duplicate-confirm regression tests, live HTTP smoke verification against `servicehub_test` (`AI_ENABLED=false`), and documents remaining external verification gates (live Gemini API key and Chrome remote debugging). See [Phase 9.3 verification snapshot](docs/ai-booking-agent.md#phase-93-verification-snapshot-2026-12-24).
 
 ### Verify builds
 

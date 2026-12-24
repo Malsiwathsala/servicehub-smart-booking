@@ -38,17 +38,17 @@ function ServiceItemCard({ service }) {
   const price = formatPrice(service.price, service.currency)
   const duration = formatDuration(service.duration)
   return (
-    <Card className="p-3.5 shadow-none">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <Card className="min-w-0 p-3.5 shadow-none">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0 flex-1">
           <Link
             to={`/services/${service.id}`}
-            className="text-sm font-semibold text-primary hover:underline focus-visible:underline"
+            className="break-words text-sm font-semibold text-primary hover:underline focus-visible:underline"
           >
             {service.name}
           </Link>
           {service.providerName && (
-            <p className="mt-0.5 text-xs text-muted">
+            <p className="mt-0.5 break-words text-xs text-muted">
               by{' '}
               {service.providerId ? (
                 <Link to={`/providers/${service.providerId}`} className="font-medium text-foreground hover:text-primary hover:underline">
@@ -189,7 +189,7 @@ function BookingItemCard({ booking }) {
 function ComparisonGrid({ rows }) {
   if (!Array.isArray(rows) || rows.length === 0) return null
   return (
-    <div className="grid gap-2.5 sm:grid-cols-2" aria-label="Service comparison">
+    <div className="grid gap-2.5" aria-label="Service comparison">
       {rows.map((row, index) => (
         <div key={row?.service?.id || index} className="space-y-2">
           <ServiceItemCard service={row?.service} />
@@ -203,13 +203,13 @@ function ComparisonGrid({ rows }) {
 export default function AssistantCards({ facts }) {
   if (!Array.isArray(facts) || facts.length === 0) return null
   return (
-    <div className="mt-3 space-y-2.5" aria-label="Platform details">
+    <div className="mt-3 w-full space-y-2.5" aria-label="Platform details">
       {facts.map((fact, index) => {
         if (!fact?.type || fact.data == null) return null
         if (fact.type === 'SERVICES' && Array.isArray(fact.data)) {
           if (fact.data.length === 0) return null
           return (
-            <div key={`services-${index}`} className="grid gap-2 sm:grid-cols-2">
+            <div key={`services-${index}`} className="grid gap-2">
               {fact.data.map(service => <ServiceItemCard key={service.id} service={service} />)}
             </div>
           )
@@ -221,7 +221,7 @@ export default function AssistantCards({ facts }) {
         if (fact.type === 'BOOKINGS' && Array.isArray(fact.data)) {
           if (fact.data.length === 0) return null
           return (
-            <div key={`bookings-${index}`} className="grid gap-2 sm:grid-cols-2">
+            <div key={`bookings-${index}`} className="grid gap-2">
               {fact.data.map((booking, bookingIndex) => (
                 <BookingItemCard key={booking.reference || bookingIndex} booking={booking} />
               ))}

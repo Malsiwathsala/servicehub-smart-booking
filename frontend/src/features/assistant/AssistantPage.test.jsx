@@ -434,3 +434,56 @@ it('requires cancellation reason on CANCEL proposal and has no axe accessibility
   })))
   expect(await screen.findByText('Appointment cancelled')).toBeTruthy()
 })
+
+it('blocks ADMIN from /customer/assistant, confirms RESCHEDULE, and prevents duplicate confirm submissions', async () => {
+  identity.current = { status: 'authenticated', role: 'ADMIN', user: customer, requireReauthentication }
+  mount()
+  expect(await screen.findByRole('heading', { name: 'Access denied' })).toBeTruthy()
+  cleanup()
+
+  identity.current = { status: 'authenticated', role: 'CUSTOMER', user: customer, requireReauthentication }
+  const rescheduleProposal = {
+    ...sampleProposal,
+    type: 'RESCHEDULE',
+    bookingId,
+    startsAt: '2032-03-04T06:00:00Z',
+    snapshot: { ...sampleProposal.snapshot, originalStart: '2032-03-03T04:30:00Z', originalStatus: 'CONFIRMED', originalEvent: 1 },
+  }
+  const pendingConfirm = deferred()
+  api.get.mockImplementation(async (path) => {
+    if (path === 'customer/ai/status') return { available: true, privacyNotice: 'Notice.' }
+    if (path === 'customer/ai/conversations') return { items: [conv1], page: 0, size: 20, totalItems: 1, totalPages: 1 }
+    if (path === `customer/ai/conversations/${conv1.id}`) return conv1
+    if (path === `customer/ai/conversations/${conv1.id}/messages`) {
+      return {
+        page: 0, size: 20, totalItems: 1, totalPages: 1,
+        items: [{
+          sequence: 2, requestId: uuid(63), role: 'ASSISTANT', status: 'COMPLETE',
+          content: 'Reschedule proposal ready.', createdAt: '2032-03-01T09:01:00Z',
+          metadata: { type: 'ACTION_PROPOSAL', facts: [], proposalId, appointmentMutationExecuted: false },
+        }],
+      }
+    }
+    if (path === `customer/ai/actions/${proposalId}`) return rescheduleProposal
+    throw mockedError(404)
+  })
+  api.post.mockReturnValueOnce(pendingConfirm.promise)
+
+  mount(`/customer/assistant?conversation=${conv1.id}`)
+  fireEvent.click(await screen.findByRole('button', { name: 'Review and confirm' }))
+  const dialog = within(screen.getByRole('dialog', { name: 'Confirm rescheduled appointment' }))
+  fireEvent.change(dialog.getByLabelText(/Service address/), { target: { value: '15 Park Street, Colombo' } })
+  const confirmButton = dialog.getByRole('button', { name: 'Confirm appointment' })
+  fireEvent.click(confirmButton)
+  fireEvent.click(confirmButton)
+  expect(api.post).toHaveBeenCalledTimes(1)
+  expect(api.post).toHaveBeenCalledWith(`customer/ai/actions/${proposalId}/confirm`, expect.objectContaining({
+    body: { address: '15 Park Street, Colombo' },
+  }))
+
+  pendingConfirm.resolve({
+    bookingId, status: 'PENDING', startsAt: '2032-03-04T06:00:00Z', endsAt: '2032-03-04T07:30:00Z', eventId: 2,
+  })
+  expect(await screen.findByText('Appointment pending')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'View booking details' }).getAttribute('href')).toBe(`/customer/bookings/${bookingId}`)
+})

@@ -6,7 +6,6 @@ import {
   PanelLeftOpen,
   RefreshCw,
   SendHorizontal,
-  ShieldAlert,
   Sparkles,
   User,
 } from 'lucide-react'
@@ -476,12 +475,9 @@ export default function AssistantPage() {
       </div>
 
       <Alert variant="info" title="Privacy notice">
-        <span className="inline-flex items-start gap-2">
-          <ShieldAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>
-            {status?.privacyNotice || 'Chat text is sent to Google Gemini. Keep addresses, credentials, payment information and private details out of chat.'}{' '}
-            Addresses, booking notes, and cancellation reasons are entered only inside the secure confirmation dialog.
-          </span>
+        <span>
+          {status?.privacyNotice || 'Chat text is sent to Google Gemini. Keep addresses, credentials, payment information and private details out of chat.'}{' '}
+          Addresses, booking notes, and cancellation reasons are entered only inside the secure confirmation dialog.
         </span>
       </Alert>
 
@@ -525,7 +521,7 @@ export default function AssistantPage() {
 
         <section
           aria-label="Chat workspace"
-          className="flex min-h-[34rem] flex-col overflow-hidden rounded-panel border border-line bg-surface lg:h-[calc(100dvh-16rem)] lg:min-h-[36rem]"
+          className="flex min-h-[36rem] flex-col overflow-hidden rounded-panel border border-line bg-surface"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
             <div className="flex min-w-0 items-center gap-2">
@@ -616,12 +612,12 @@ export default function AssistantPage() {
                           <Bot aria-hidden="true" className="h-4 w-4" />
                         </div>
                       )}
-                      <div className={`min-w-0 max-w-[90%] sm:max-w-[82%] ${isUser ? 'items-end' : 'items-start'} flex flex-col`}>
+                      <div className={`min-w-0 flex flex-col ${isUser ? 'max-w-[90%] items-end sm:max-w-[80%]' : 'w-full max-w-[96%] items-start sm:max-w-[88%]'}`}>
                         <div
-                          className={`w-full whitespace-pre-wrap break-words rounded-panel px-4 py-2.5 text-sm leading-relaxed ${
+                          className={`whitespace-pre-wrap break-words rounded-panel px-4 py-2.5 text-sm leading-relaxed ${
                             isUser
                               ? 'bg-primary text-surface'
-                              : 'border border-line bg-canvas text-foreground'
+                              : 'w-full border border-line bg-canvas text-foreground'
                           }`}
                         >
                           {metadata?.type === 'CLARIFICATION' && (
@@ -711,18 +707,20 @@ export default function AssistantPage() {
               Message the Serviva AI Assistant
             </label>
             <div className="flex items-end gap-2">
-              <Textarea
-                id="assistant-message-input"
-                ref={inputRef}
-                rows={2}
-                maxLength={MAX_MESSAGE_LENGTH}
-                disabled={sending || aiDisabled}
-                value={draft}
-                onChange={event => setDraft(event.target.value)}
-                onKeyDown={handleComposerKeyDown}
-                placeholder={aiDisabled ? 'AI generation is currently disabled.' : 'Ask about services, prices, slots, or bookings (English or සිංහල)...'}
-                className="leading-relaxed"
-              />
+              <div className="min-w-0 flex-1">
+                <Textarea
+                  id="assistant-message-input"
+                  ref={inputRef}
+                  rows={2}
+                  maxLength={MAX_MESSAGE_LENGTH}
+                  disabled={sending || aiDisabled}
+                  value={draft}
+                  onChange={event => setDraft(event.target.value)}
+                  onKeyDown={handleComposerKeyDown}
+                  placeholder={aiDisabled ? 'AI generation is currently disabled.' : 'Ask about services, prices, slots, or bookings (English or සිංහල)...'}
+                  className="leading-relaxed"
+                />
+              </div>
               <Button
                 type="submit"
                 variant="primary"

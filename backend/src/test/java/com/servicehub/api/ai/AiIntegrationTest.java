@@ -168,6 +168,11 @@ class AiIntegrationTest extends PostgresIntegrationTestBase {
         UUID expiring = proposal(conversation,actions.draft(owner.id,AiDtos.Action.CREATE,service,null,date,slot(9)));
         jdbc.update("UPDATE ai_action_proposals SET created_at=now()-interval '2 days',expires_at=now()-interval '1 day' WHERE id=?",expiring);
         call(confirm(expiring,"{}"),owner).andExpect(status().isConflict());
+        UUID dismissed = proposal(conversation,actions.draft(owner.id,AiDtos.Action.CREATE,service,null,date,slot(9)));
+        call(body(post(ROOT+"/actions/{id}/dismiss",dismissed),"{}"),other).andExpect(status().isNotFound());
+        call(body(post(ROOT+"/actions/{id}/dismiss",dismissed),"{}"),owner).andExpect(status().isNoContent());
+        call(confirm(dismissed,"{}"),owner).andExpect(status().isConflict());
+        assertThat(bookings()).isZero();
         UUID create = proposal(conversation,actions.draft(owner.id,AiDtos.Action.CREATE,service,null,date,slot(9)));
         UUID booking = UUID.fromString(path(call(confirm(create,"{}"),owner).andExpect(status().isOk()).andReturn(),"$.bookingId"));
         UUID move = proposal(conversation,actions.draft(owner.id,AiDtos.Action.RESCHEDULE,null,booking,date,slot(12)));

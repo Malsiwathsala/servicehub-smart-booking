@@ -114,9 +114,9 @@ Active branch: `feature/testing-security-deployment` (branched from `main` at `7
 - **Database cleanup verified:** `leftover_phase93_users = 0`, `leftover_ai_convs = 0` in `servicehub_test`. Temporary QA servers stopped.
 - **Live Gemini API integration tests:** **PENDING (Blocked — Not executed)** — `AI_ENABLED` and `GEMINI_API_KEY` are not configured in `.env` or process environment.
 
-## Current Milestone — Phase 10.1 (Uncommitted on `feature/testing-security-deployment`)
+## Completed on `feature/testing-security-deployment`
 
-**Status:** Complete and verified locally (ready for manual review and commit). **Not yet committed.** Live Gemini API verification remains explicitly deferred as a production-readiness gate (keep `AI_ENABLED=false` in production until live verification succeeds).
+### Phase 10.1 — Complete System Testing and Bug Fixing (Committed: `bca80e4`)
 
 ### Implemented Changes
 - `backend/src/test/java/com/servicehub/api/FlywayMigrationIntegrationTest.java`: updated migration assertion from `contains("1", "2", "3", "4")` to `containsExactly("1", "2", "3", "4", "5", "6", "7", "8")`.
@@ -133,6 +133,31 @@ Active branch: `feature/testing-security-deployment` (branched from `main` at `7
   - **`0` WCAG 2.0/2.1/2.2 A/AA `axe-core` violations** across landing, discovery, service details, customer dashboard, provider dashboard, admin dashboard, and admin reviews.
   - Console errors: only the 6 expected pre-login `401 (Unauthorized)` refresh probes across unauthenticated browser contexts (`0` JS/React/5xx errors).
   - Cleanup verified: `CLEANUP_LEFTOVER_USERS=0`. Temporary QA servers stopped.
+
+### Phase 10.2 — Security Hardening and Dependency Updates (Uncommitted on `feature/testing-security-deployment`)
+
+**Status:** Complete and verified locally (ready for manual review and commit). **Not yet committed.** Live Gemini API verification remains deferred (keep `AI_ENABLED=false` in production).
+
+#### Changes Implemented
+- **Backend dependency upgrade (`backend/pom.xml`):** Upgraded `spring-boot-starter-parent` **`4.1.2` → `4.1.4`** (exact target line for Spring AI `2.0.4`), resolving all 3 previously reported backend advisories via the official BOM (no manual overrides):
+  - `tomcat-embed-core`: `11.0.27` → **`11.0.30`** (`GHSA-hjgg-fgrg-v37h` / `CVE-2026-118028`, patched `11.0.29+`)
+  - `spring-boot-security`: `4.1.2` → **`4.1.4`** (`GHSA-qrf8-rpgm-gx6r` / `CVE-2026-59414`, patched `4.1.3+`)
+  - `spring-security-web`: `7.1.2` → **`7.1.4`** (`GHSA-jvvm-h938-83p5` / `CVE-2026-59273`, patched `7.1.3+`)
+  - `postgresql`: `42.7.14` → **`42.7.15`**
+- **HTTP security headers (`SecurityConfig.java`):** Added `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, and `Strict-Transport-Security: max-age=31536000 ; includeSubDomains` (on HTTPS responses). Preserved existing `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, CSRF, CORS, and cookie controls.
+- **Production profile hardening (`application-prod.properties`):** Disabled OpenAPI/Swagger (`springdoc.api-docs.enabled=false`, `springdoc.swagger-ui.enabled=false`), explicitly kept AI disabled (`spring.ai.model.chat=none`), hid stack traces/messages/binding errors, enabled `server.forward-headers-strategy=framework`, enabled health probes, disabled multipart uploads (`spring.servlet.multipart.enabled=false`), and added bounded header/swallow limits (`16KB` / `2MB`).
+- **Security regression tests (`SecurityHeadersAndProdConfigTest.java`):** Added 2 tests verifying hardened HTTPS headers and production profile security properties.
+- **Docs (`docs/architecture.md`):** Updated Spring Boot version to `4.1.4` and fixed the mojibake dash on line 31.
+
+#### Audits & Verification Results (Phase 10.2 — 2026-12-25)
+- **Secret scan (tracked files):** `0` credential or private-key matches.
+- **Frontend npm audit:**
+  - `npm --prefix frontend audit --omit=dev`: **`0` production vulnerabilities.**
+  - `npm --prefix frontend audit`: `2` dev-only high findings from `jsdom@26.1.0` → `parse5@7.3.0` (`GHSA-wp8c-jm64-5g84`). Fix requires breaking major upgrade to `jsdom@31.3.0`; deferred without `--force`.
+- **Backend (`mvn -f backend/pom.xml -B verify`, JDK 21, PostgreSQL `17.12` port `5433`):** `BUILD SUCCESS` — **`68/68` passed, `0` failed, `0` errors, `0` skipped** (`3:50 min`).
+- **Frontend (`npm --prefix frontend test`, mocked API):** **`17/17` files, `200/200` passed** (`15.25s`).
+- **Frontend production build (`npm --prefix frontend run build`):** **Passed** (`3.52s`; lazy `AssistantPage` `43.18 kB` / `12.18 kB` gzip; entry `387.18 kB` / `120.49 kB` gzip).
+- **Browser smoke test against hardened Spring Boot `4.1.4` API:** **`16/16` checks passed, `0/84` horizontal overflows, `0` `axe-core` violations, `CLEANUP_LEFTOVER_USERS=0`**. Temporary QA servers stopped.
 
 ## Remaining Tasks & Backlog
 

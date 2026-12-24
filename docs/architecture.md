@@ -5,7 +5,7 @@ ServiceHub is built as a **modular monolith** to keep domain boundaries crisp wh
 ## Technology Stack
 
 - **Frontend:** React 19, JavaScript (ES6+) and JSX, Vite 8, Tailwind CSS 3.4, React Router 7
-- **Backend:** Java 21, Spring Boot 4.1.2, Spring Web MVC, Spring Security 7, Spring Data JPA (Hibernate 7.4), Bean Validation
+- **Backend:** Java 21, Spring Boot 4.1.4, Spring Web MVC, Spring Security 7, Spring Data JPA (Hibernate 7.4), Bean Validation
 - **Database:** PostgreSQL 17, Flyway 12.4
 - **Local Infrastructure:** Native PostgreSQL on port 5433
 - **Testing:** JUnit 6, MockMvc, native PostgreSQL integration tests, Vitest + React Testing Library + axe-core
@@ -29,7 +29,7 @@ All modules live under `com.servicehub.api`:
 | `search` | Future semantic or hybrid search | Planned |
 
 ### Boundary Rules
-1. Modules communicate via public service interfaces and DTOs ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â never directly through another module's JPA repositories or entities.
+1. Modules communicate via public service interfaces and DTOs — never directly through another module's JPA repositories or entities.
 2. Cross-module side effects (such as notifications and emails) use Spring application events with `@TransactionalEventListener(phase = AFTER_COMMIT)`.
 3. Package-private visibility is preferred for controllers, entities, and repositories.
 

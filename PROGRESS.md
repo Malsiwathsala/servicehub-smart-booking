@@ -1,7 +1,7 @@
 # ServiceHub Progress
 
 Last updated: 2026-12-24
-Active branch: `feature/ai-booking-agent` (branched from `main` at `341f288`)
+Active branch: `feature/testing-security-deployment` (branched from `main` at `78dfbe7`)
 
 ## Completed & Merged Phases (`main`)
 
@@ -17,6 +17,7 @@ Active branch: `feature/ai-booking-agent` (branched from `main` at `341f288`)
 | Phase 6.2 | Provider dashboard (profile, services, availability, appointments) | `3da5c7b` |
 | Phase 7 | Administrator dashboard (users, provider restrictions, categories, analytics, audit, `V5`) | `4c92c04` |
 | Phase 8 | Verified customer ratings, reviews, summaries, discovery rating filters & moderation (`V6`) | `f88c3e1` |
+| Phase 9 (9.1–9.3) | Serviva AI booking assistant backend + frontend + regression & browser QA (live Gemini deferred) | `78dfbe7` |
 
 ## Completed on `feature/ai-booking-agent`
 
@@ -113,6 +114,26 @@ Active branch: `feature/ai-booking-agent` (branched from `main` at `341f288`)
 - **Database cleanup verified:** `leftover_phase93_users = 0`, `leftover_ai_convs = 0` in `servicehub_test`. Temporary QA servers stopped.
 - **Live Gemini API integration tests:** **PENDING (Blocked — Not executed)** — `AI_ENABLED` and `GEMINI_API_KEY` are not configured in `.env` or process environment.
 
+## Current Milestone — Phase 10.1 (Uncommitted on `feature/testing-security-deployment`)
+
+**Status:** Complete and verified locally (ready for manual review and commit). **Not yet committed.** Live Gemini API verification remains explicitly deferred as a production-readiness gate (keep `AI_ENABLED=false` in production until live verification succeeds).
+
+### Implemented Changes
+- `backend/src/test/java/com/servicehub/api/FlywayMigrationIntegrationTest.java`: updated migration assertion from `contains("1", "2", "3", "4")` to `containsExactly("1", "2", "3", "4", "5", "6", "7", "8")`.
+
+### Verification Results (Phase 10.1 — 2026-12-24)
+- **Backend (`mvn -f backend/pom.xml -o -B verify`, JDK 21, PostgreSQL `17.12` port `5433`):** `BUILD SUCCESS` — **`66/66` passed, `0` failed, `0` errors, `0` skipped** (`1:19 min`).
+  - *Note:* AI tests use deterministic fake `AiModel` (`AiIntegrationTest` `6/6`) and mocked `GoogleGenAiChatModel` (`GeminiModelTest` `2/2`). Live Gemini API tests were **not** executed (deferred).
+- **Frontend (`npm --prefix frontend test`, mocked API):** **`17/17` files, `200/200` passed in one run** (`39s` total including build).
+- **Frontend production build (`npm --prefix frontend run build`):** **Passed** (`3.85s`; lazy `AssistantPage` chunk `43.18 kB` / `12.18 kB` gzip; entry `387.18 kB` / `120.49 kB` gzip).
+- **Multi-role E2E browser testing (headless Microsoft Edge via cached `playwright-core`, `.cache/phase-10.1/e2e.mjs`):**
+  - **`16/16` checks passed** across Public, Customer, Provider, and Admin journeys against live Spring Boot + PostgreSQL `17.12` (`servicehub_test`, `AI_ENABLED=false`).
+  - Verified live DB state: review submission persisted (`PUBLISHED`), customer booking created (`PENDING`), provider confirmed appointment via UI (`CONFIRMED`), customer blocked from `/admin` & `/provider` (`/403`), AI Assistant safe disabled state (`AI_ENABLED=false`).
+  - **`0/84` horizontal overflows** across `14` surfaces × `6` viewports (`320`, `375`, `768`, `1024`, `1440`, `1920px`).
+  - **`0` WCAG 2.0/2.1/2.2 A/AA `axe-core` violations** across landing, discovery, service details, customer dashboard, provider dashboard, admin dashboard, and admin reviews.
+  - Console errors: only the 6 expected pre-login `401 (Unauthorized)` refresh probes across unauthenticated browser contexts (`0` JS/React/5xx errors).
+  - Cleanup verified: `CLEANUP_LEFTOVER_USERS=0`. Temporary QA servers stopped.
+
 ## Remaining Tasks & Backlog
 
 ### Post-Phase 9 Follow-Up
@@ -128,5 +149,8 @@ Active branch: `feature/ai-booking-agent` (branched from `main` at `341f288`)
   - Provider replies on customer reviews
 - **Minor existing documentation drift:**
   - `docs/architecture.md` line 31 contains a mojibake dash (`ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â`).
-  - `FlywayMigrationIntegrationTest` currently checks migrations `1`–`4` explicitly rather than asserting `1`–`8`.
+- **Reserved for Phase 10.2 (Security & Deployment Readiness):**
+  - Backend dependency advisories (`tomcat-embed-core` `11.0.27` → `11.0.29`, `spring-boot-security` `4.1.2` → `4.1.3`, `spring-security-web` `7.1.2` → `7.1.3`).
+  - Frontend dev-only `jsdom`/`parse5` advisory.
+  - Production deployment configuration (`prod` profile), CI/CD workflow, and live Gemini API verification gate before enabling `AI_ENABLED=true`.
 - **Ops & release readiness:** CI/CD workflow, production deployment configuration (`prod` profile), live Gemini smoke test, and physical mobile / Safari / screen-reader QA.

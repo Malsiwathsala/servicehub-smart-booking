@@ -19,7 +19,7 @@ class FlywayMigrationIntegrationTest extends PostgresIntegrationTestBase {
                 .isEqualTo("servicehub_test");
         assertThat(jdbcTemplate.queryForList(
                 "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank", String.class))
-                .contains("1", "2", "3", "4");
+                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8");
     }
 
     @Test

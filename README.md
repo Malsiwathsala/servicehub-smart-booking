@@ -1,4 +1,4 @@
-﻿# ServiceHub
+# ServiceHub
 
 ServiceHub is a full-stack smart service booking platform designed to help customers discover services and schedule appointments with providers. The project includes the Serviva React client, native PostgreSQL backend foundation, authentication and authorization, provider profiles, service categories, public service discovery, provider availability and appointment booking.
 
@@ -6,7 +6,7 @@ ServiceHub is a full-stack smart service booking platform designed to help custo
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React, JavaScript, Vite, Tailwind CSS |
+| Frontend | React, JavaScript, Vite, Tailwind CSS, React Router |
 | Backend | Java 21, Spring Boot, Maven, Spring Web MVC, Spring Security, Bean Validation |
 | Persistence | Spring Data JPA, PostgreSQL 17, Flyway |
 
@@ -105,6 +105,18 @@ npm run dev
 
 Open `http://localhost:5173`. Vite proxies requests under `/api` to the local backend, so `http://localhost:5173/api/health` also works with both servers running.
 
+The frontend uses React Router with nested public and dashboard layouts. Public service discovery, service detail and provider profile routes use the backend catalog; customer, provider and administrator workspace routes still display placeholders. Role-specific layouts now require a verified session and matching role. Login and registration pages are fully connected to the authentication API. See [frontend authentication](docs/frontend-authentication.md).
+
+The Serviva light-theme design system uses semantic Tailwind tokens, locally bundled Inter, Lucide icons and reusable UI components. Open `http://localhost:5173/design-system` during frontend development to preview the components. The showcase is excluded from production routing. See [design-system documentation](docs/design-system.md) for usage and accessibility conventions.
+
+Public routes share a sticky responsive header and footer, with guest login and registration links and a keyboard-accessible mobile navigation disclosure. Short pages keep the footer at the bottom of the viewport. Dashboard layouts retain their existing preview structure.
+
+The Serviva home page includes a hero search, the seven seeded service categories, an explanation of the booking journey and a provider registration call to action. URL parameters connect the home page to live discovery. Customers can select an appointment, review it, submit it and view its result. See [landing page architecture and assets](docs/landing-page.md) for query contracts and image provenance.
+
+The frontend API base URL defaults to `/api`. Set `VITE_API_BASE_URL` in `frontend/.env.local` only if a different public API base URL is required. See [frontend/.env.example](frontend/.env.example). Vite exposes this value to the browser, so never put credentials or signing secrets in `VITE_` variables. Keep `/api` for same-origin deployments and the existing development proxy.
+
+Production static hosting must serve `index.html` for frontend navigation and reloads, while forwarding API paths to the backend. See [Frontend architecture](docs/architecture.md#frontend-architecture-and-routing) for the route structure and import conventions.
+
 Swagger UI is available at http://localhost:8080/swagger-ui.html and Actuator health at http://localhost:8080/actuator/health. The dev profile supports HTTP on localhost. Use the prod profile with HTTPS and an explicit database URL and allowed CORS origins when deploying.
 
 ### Authentication API
@@ -115,9 +127,11 @@ Public registration supports CUSTOMER and PROVIDER roles. Login returns a 15-min
 
 Providers can maintain their profile and manage their services. Administrators manage categories, and public clients can browse active services and provider profiles with PostgreSQL search, filters, sorting and pagination. See [Service management API](docs/service-management.md) for endpoints, validation, authorization and category seeding.
 
+The frontend discovery page uses public category and service endpoints, shareable URL filters and server-side pagination. See [service discovery](docs/service-discovery.md). Public service details and provider profiles use the corresponding public DTOs and link to provider-filtered discovery. See [service details and provider profiles](docs/service-details-and-provider-profiles.md).
+
 ### Availability and bookings
 
-Providers configure weekly working periods, time zones and unavailability. Customers discover available appointment slots, create, cancel and reschedule bookings; providers manage confirmations, rejections, cancellations and completion. PostgreSQL exclusion constraints prevent overlapping active appointments. See [Booking engine](docs/booking-engine.md) for contracts, lifecycle and concurrency details.
+Providers configure weekly working periods, time zones and unavailability. Customers discover available appointment slots, create, cancel and reschedule bookings; providers manage confirmations, rejections, cancellations and completion. PostgreSQL exclusion constraints prevent overlapping active appointments. See [Booking engine](docs/booking-engine.md) for contracts, lifecycle and concurrency details. The frontend service details page now includes a public read-only appointment calendar. See [appointment availability](docs/appointment-availability.md). Customers can review and submit appointment requests with idempotency and recover verified booking results. See [appointment booking flow](docs/appointment-booking-flow.md).
 
 ### Development progress
 
@@ -126,13 +140,26 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 3 provider profiles, service categories, management and discovery API implemented.
 - Phase 3.1 frontend migrated to JavaScript and JSX, using Vite for production builds.
 - Phase 4 availability and booking engine implemented.
-- React authentication, management and booking screens remain future work.
+- Phase 5.1 frontend architecture, public and dashboard routing, and placeholder error pages implemented.
+- Phase 5.2 Serviva design system, reusable UI components and development-only showcase implemented.
+- Phase 5.3 responsive public navigation and shared website footer implemented.
+- Phase 5.4 Serviva landing page, category presentation and search navigation implemented.
+- Phase 5.5 frontend API client, session restoration and role-based route guards implemented.
+- Phase 5.6 responsive login and registration pages, validation and role-based navigation implemented.
+- Phase 5.7 public service discovery, server-side search, filters, sorting and pagination implemented.
+- Phase 5.8 public service details and provider profiles, bounded provider service previews and booking preparation implemented.
+- Phase 5.9 public appointment availability calendar, provider-timezone slot selection and refresh implemented.
+- Phase 5.10 customer appointment review, authorized booking submission, idempotent recovery and owner-scoped booking result implemented.
+- Phase 5.11 responsive and accessibility improvements, route-level code splitting and browser quality audit. See [frontend quality and accessibility](docs/frontend-quality-and-accessibility.md).
+- Phase 5.12 covers frontend and backend regression verification, integrated booking and security checks, and targeted development dependency patches. See [testing and quality assurance](docs/frontend-testing-and-quality-assurance.md).
+- Customer, provider and administrator dashboard workflows remain future work.
 
 ### Verify builds
 
 From the repository root:
 
 ```sh
+npm --prefix frontend test
 npm --prefix frontend run build
 mvn -f backend/pom.xml verify
 ```

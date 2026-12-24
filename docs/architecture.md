@@ -1,10 +1,10 @@
-﻿# ServiceHub Architecture
+# ServiceHub Architecture
 
 ServiceHub is built as a **modular monolith** to keep domain boundaries crisp while avoiding premature microservice complexity.
 
 ## Technology Stack
 
-- **Frontend:** React 19, JavaScript (ES6+) and JSX, Vite 8, Tailwind CSS 3.4
+- **Frontend:** React 19, JavaScript (ES6+) and JSX, Vite 8, Tailwind CSS 3.4, React Router 7
 - **Backend:** Java 21, Spring Boot 4.1.2, Spring Web MVC, Spring Security 7, Spring Data JPA (Hibernate 7.4), Bean Validation
 - **Database:** PostgreSQL 17, Flyway 12.4
 - **Local Infrastructure:** Native PostgreSQL on port 5433
@@ -29,9 +29,55 @@ All modules live under `com.servicehub.api`:
 | `search` | Future `pgvector` semantic / hybrid search port | Planned (Phase 8) |
 
 ### Boundary Rules
-1. Modules communicate via public service interfaces and DTOs — never directly through another module's JPA repositories or entities.
+1. Modules communicate via public service interfaces and DTOs ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â never directly through another module's JPA repositories or entities.
 2. Cross-module side effects (such as notifications and emails) use Spring application events with `@TransactionalEventListener(phase = AFTER_COMMIT)`.
 3. Package-private visibility is preferred for controllers, entities, and repositories.
+
+## Frontend architecture and routing
+
+Phase 5.12 verifies the frontend against the existing API and the dedicated PostgreSQL 17 test database. The customer appointment submission and result flow is implemented. Workspace management screens remain protected placeholders. See [testing and quality assurance](frontend-testing-and-quality-assurance.md) for the verification scope and reproducible commands.
+
+Milestone 5.1 establishes the Serviva frontend application shell, using React Router's browser router and nested outlets. The app entry point renders the router once, while feature pages define their own presentation. The route tree includes an application-level error element for rendering failures, an explicit 403 page and a catch-all 404 page.
+
+| Directory | Responsibility |
+| --- | --- |
+| `src/app/` | Application composition and router provider |
+| `src/components/` | Reusable brand, navigation and placeholder components |
+| `src/features/` | Auth, services, bookings, customer, provider and admin pages |
+| `src/layouts/` | Public and role-specific dashboard layout foundations |
+| `src/lib/` | Public frontend configuration and reusable Fetch client |
+| `src/pages/` | Home and system pages |
+| `src/routes/` | Browser route tree and workspace navigation definitions |
+
+Use `@/` (Vite alias for `src/`) for imports across directories and relative imports for adjacent modules. All frontend code remains JavaScript and JSX. Add feature-specific business logic within the relevant feature when needed.
+
+| Area | Route paths |
+| --- | --- |
+| Public | `/`, `/services`, `/services/:serviceId`, `/providers/:providerId`, `/login`, `/register` |
+| Customer | `/customer/dashboard`, `/customer/bookings`, `/customer/bookings/:bookingId` |
+| Provider | `/provider/dashboard`, `/provider/profile`, `/provider/services`, `/provider/availability`, `/provider/bookings` |
+| Administrator | `/admin/dashboard`, `/admin/categories`, `/admin/bookings` |
+| System | `/403`, catch-all 404 |
+
+The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Layouts and client-side navigation are implemented. Workspace feature routes show clearly identified placeholders. Milestone 5.5 adds authentication state and role guards to dashboard URLs. Milestone 5.6 implements the public login and registration pages with the shared authentication context, backend-aligned validation and verified role-based navigation. Backend authorization remains the source of truth.
+
+The public `VITE_API_BASE_URL` configuration defaults to `/api` in `src/lib/config.js`. The Vite development proxy continues forwarding `/api` to the backend. The Fetch client uses this configuration and attaches credentials only to the appropriate API requests. Use `frontend/.env.local` to override the public URL if necessary and keep credentials outside all `VITE_` variables. Production hosting must provide an SPA history fallback to `index.html` for frontend routes while proxying API requests separately.
+
+Milestone 5.2 adds semantic light-theme tokens in `src/index.css` and the Tailwind theme, and reusable primitives under `src/components/ui/`. Public and dashboard layout foundations share these tokens and components. The development-only `/design-system` route previews the primitives; its page is lazy-loaded in development and excluded from production routing. See [design-system documentation](design-system.md).
+
+Milestone 5.3 integrates `PublicHeader` and `PublicFooter` into `PublicLayout`. The header uses authentication-aware navigation with active route states and a mobile disclosure below the `lg` breakpoint. The disclosure closes on link selection, Escape, focus leaving the header or a change to desktop width. Public navigation focuses the main content after pathname changes. Scroll padding accounts for the sticky header. The header scrolls naturally on short landscape viewports. The flex layout keeps the footer at the bottom on short pages while permitting normal scrolling on long pages. Footer links use only implemented routes. Dashboard layouts remain separate and share authentication account actions.
+
+Milestone 5.4 implements the home page as a composition of landing feature components in `src/features/landing/`. The hero submits a trimmed search to `/services?q=...`, category cards navigate with seeded `categoryId` values, and the provider CTA supplies `/register?role=PROVIDER`. These are navigation contracts for milestones 5.6 and 5.7. The home page uses static category presentation and a locally authored, lightweight SVG illustration while booking UI remains future work. See [landing page documentation](landing-page.md).
+
+Milestone 5.7 connects the public services route to the catalog API. URL parameters hold committed search and filter state, while the server handles filtering, sorting, visibility and pagination. Reusable service cards and independent category/result request states render the public DTOs without requiring authentication. See [service discovery](service-discovery.md).
+
+Milestone 5.8 connects public service details and provider profiles to the catalog and provider APIs. The pages reuse public request cancellation, presentation utilities and ServiceCard. Provider profiles load a bounded six-service preview using the providerId discovery filter. The service booking summary initially included a disabled booking action. See [service details and provider profiles](service-details-and-provider-profiles.md).
+
+Milestone 5.9 integrates appointment availability within the public service details page. The calendar discovers the backend scheduling timezone, maintains provider-local civil dates and consumes only the public slot response. Cancellable date requests and refresh reconciliation protect the in-memory slot selection. Booking creation is connected in milestone 5.10. See [appointment availability](appointment-availability.md).
+
+Milestone 5.10 adds customer-guarded booking review and result routes within the public layout. A versioned tab-scoped draft stores public slot and service context. Revalidation, explicit idempotent submission and owner-scoped result retrieval use the shared API client. See [appointment booking flow](appointment-booking-flow.md).
+
+Milestone 5.11 uses route-level lazy loading for discovery, service details, provider profiles and booking review/result. The route tree sets document titles. Public and workspace layouts provide skip links and distinguish pathname navigation from query-only updates so search and filters retain keyboard focus. See [frontend quality and accessibility](frontend-quality-and-accessibility.md) for the audit and verification scope.
 
 ## Spring Profiles
 
@@ -68,3 +114,5 @@ See [Booking engine](booking-engine.md) for endpoint contracts, timezone handlin
 
 - [ADR-0001: Modular Monolith and Technology Stack](adr/0001-modular-monolith-and-stack.md)
 - [ADR-0002: Authentication and Double-Booking Prevention](adr/0002-auth-and-double-booking.md)
+
+See [Frontend authentication](frontend-authentication.md) for session lifecycle, CSRF, route guards and testing.

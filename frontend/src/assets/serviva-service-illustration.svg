@@ -1,0 +1,63 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" fill="none">
+  <title>Service discovery, scheduling and home maintenance</title>
+  <desc>A search symbol and calendar beside a home and maintenance tool, drawn in Serviva emerald green.</desc>
+  <rect width="1200" height="900" fill="#ECFDF5"/>
+  <circle cx="659" cy="443" r="344" fill="#FFFFFF" opacity=".65"/>
+  <path d="M88 752H1112" stroke="#047857" stroke-opacity=".16" stroke-width="4" stroke-linecap="round"/>
+  <path d="M690 141H870M780 51V231" stroke="#047857" stroke-opacity=".09" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Service discovery -->
+  <rect x="110" y="105" width="470" height="100" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3"/>
+  <circle cx="161" cy="153" r="17" stroke="#047857" stroke-width="6"/>
+  <path d="m173 166 12 12" stroke="#047857" stroke-width="6" stroke-linecap="round"/>
+  <path d="M221 144H413M221 165H342" stroke="#CBD5E1" stroke-width="9" stroke-linecap="round"/>
+  <rect x="488" y="123" width="64" height="64" rx="12" fill="#047857"/>
+  <path d="M506 155h28m-11-11 11 11-11 11" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Home maintenance -->
+  <path d="M591 366 818 187l227 179v350H591z" fill="#FFFFFF" stroke="#064E3B" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m562 388 256-202 256 202" stroke="#047857" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M640 388h356" stroke="#ECFDF5" stroke-width="5" stroke-linecap="round"/>
+  <rect x="649" y="444" width="115" height="119" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="5"/>
+  <path d="M706.5 447v113M652 503.5h109" stroke="#047857" stroke-width="4"/>
+  <rect x="849" y="444" width="115" height="119" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="5"/>
+  <path d="M906.5 447v113M852 503.5h109" stroke="#047857" stroke-width="4"/>
+  <path d="M770 715V522a48 48 0 0 1 96 0v193" fill="#064E3B"/>
+  <circle cx="842" cy="629" r="5" fill="#ECFDF5"/>
+  <path d="M566 718H1069" stroke="#064E3B" stroke-width="10" stroke-linecap="round"/>
+  <path d="M940 718v-61h85v61" fill="#ECFDF5" stroke="#047857" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Appointment calendar -->
+  <rect x="106" y="277" width="442" height="419" rx="22" fill="#064E3B" opacity=".07" transform="translate(7 10)"/>
+  <rect x="106" y="277" width="442" height="419" rx="22" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3"/>
+  <path d="M128 277h398a22 22 0 0 1 22 22v82H106v-82a22 22 0 0 1 22-22Z" fill="#047857"/>
+  <path d="M198 259v47M456 259v47" stroke="#064E3B" stroke-width="13" stroke-linecap="round"/>
+  <path d="M150 349h137" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="9" stroke-linecap="round"/>
+  <path d="M392 349h104" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/>
+  <path d="M151 420h352" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#E2E8F0">
+    <rect x="153" y="448" width="53" height="47" rx="9"/>
+    <rect x="225" y="448" width="53" height="47" rx="9"/>
+    <rect x="297" y="448" width="53" height="47" rx="9"/>
+    <rect x="369" y="448" width="53" height="47" rx="9"/>
+    <rect x="441" y="448" width="53" height="47" rx="9"/>
+    <rect x="153" y="514" width="53" height="47" rx="9"/>
+    <rect x="225" y="514" width="53" height="47" rx="9"/>
+    <rect x="369" y="514" width="53" height="47" rx="9"/>
+    <rect x="441" y="514" width="53" height="47" rx="9"/>
+    <rect x="153" y="580" width="53" height="47" rx="9"/>
+    <rect x="225" y="580" width="53" height="47" rx="9"/>
+    <rect x="297" y="580" width="53" height="47" rx="9"/>
+    <rect x="369" y="580" width="53" height="47" rx="9"/>
+    <rect x="441" y="580" width="53" height="47" rx="9"/>
+  </g>
+  <rect x="297" y="514" width="53" height="47" rx="9" fill="#047857"/>
+  <path d="m311 538 9 9 16-18" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M153 658h140" stroke="#CBD5E1" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Geometric maintenance tool -->
+  <circle cx="1031" cy="655" r="88" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="4"/>
+  <path d="m1002 692 48-48" stroke="#047857" stroke-width="20" stroke-linecap="round"/>
+  <path d="M1051 604c-26 0-40 18-33 38l15 13c20 5 38-9 38-33l-20 19-17-17 17-20Z" fill="#047857"/>
+  <circle cx="1002" cy="692" r="5" fill="#FFFFFF"/>
+</svg>

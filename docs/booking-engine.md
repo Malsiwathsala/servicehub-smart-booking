@@ -1,6 +1,6 @@
-﻿# Availability and booking engine
+# Availability and booking engine
 
-ServiceHub Phase 4 implements the appointment engine behind Serviva. The backend remains a modular monolith using native PostgreSQL 17. React booking screens are a later milestone.
+ServiceHub Phase 4 implements the appointment engine behind Serviva. The backend remains a modular monolith using native PostgreSQL 17. Phase 5.9 connects the React public appointment availability calendar; Phase 5.10 connects customer review and idempotent booking submission.
 
 ## Availability model
 
@@ -12,7 +12,7 @@ Schedule replacements and new or edited exceptions reject HTTP 409 if they would
 
 ## Slot calculation
 
-GET /api/services/{id}/availability accepts inclusive local dates from and to (YYYY-MM-DD), up to 31 dates. The service must be active, its category active, and its provider profile and PROVIDER user account active. The engine reads the schedule, exceptions and active reservations for that provider in one consistent read transaction.
+GET /api/services/{id}/availability accepts inclusive local dates from and to (YYYY-MM-DD), up to 31 dates. The frontend calendar consumes this public response as described in [appointment availability](appointment-availability.md). The service must be active, its category active, and its provider profile and PROVIDER user account active. The engine reads the schedule, exceptions and active reservations for that provider in one consistent read transaction.
 
 For each local working period, generate starts on a configurable interval grid anchored at its start (default 15 minutes). Map local starts to all valid zone offsets, skip nonexistent times during daylight-saving gaps, and keep both distinct instants during repeated clock hours. Split the local working period into continuous instant ranges at offset transitions, joining adjacent ranges where the local working period remains valid. Add the service duration in elapsed minutes to each start. The entire appointment must fit inside a continuous range, start strictly after the current Clock time, and avoid all overlapping exceptions and unexpired pending/confirmed reservations across the provider's services. Return sorted UTC ISO 8601 timestamps. No generated slots are persisted.
 
@@ -47,7 +47,7 @@ EXCLUDE USING gist (
 
 The existing btree_gist extension supports provider UUID equality. Half-open intervals allow one appointment to start exactly when another ends. PostgreSQL SQLSTATE 23P01 maps to 409 SLOT_UNAVAILABLE for booking writes. Application-level conflicts use the same code. The exclusion constraint also protects direct or concurrent database writers that bypass application checks.
 
-Optional Idempotency-Key (1–100 letters, digits, dot, underscore, colon or hyphen) on creation is scoped to the customer. An identical normalized request with the same key returns the original booking and history (201); reuse for different inputs returns 409 IDEMPOTENCY_CONFLICT. A unique constraint enforces this across concurrent requests. Clients should use a new key for each distinct booking request.
+Optional Idempotency-Key (1–100 letters, digits, dot, underscore, colon or hyphen) on creation is scoped to the customer. An identical normalized request with the same key returns the original booking and history (201); reuse for different inputs returns 409 IDEMPOTENCY_CONFLICT. A unique constraint enforces this across concurrent requests. Clients should use a new key for each distinct booking request. The frontend persists each unresolved key and request digest, and explicitly replays only the original payload. See [appointment booking flow](appointment-booking-flow.md).
 
 The JWT subject determines the account, and public application services also check active account role. Provider access resolves the profile associated with the authenticated provider; customer and provider queries are ownership-scoped and return 404 for other users' bookings. Administrators have a read-only list endpoint, with no administrative status transition. Public slots contain only service ID, zone, requested dates, interval, duration and start/end times. Cookie authentication retains CSRF protection; booking and availability management use explicit bearer tokens. Incoming payloads contain only permitted fields and private notes, addresses and reason DTOs redact their string representations.
 

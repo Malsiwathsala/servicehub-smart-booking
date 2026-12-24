@@ -36,6 +36,8 @@ Set optional environment overrides APP_BOOKING_SLOT_INTERVAL_MINUTES (1–60), A
 
 ## Concurrency and security
 
+The [booking assistant](ai-booking-agent.md#history-and-actions) invokes the same booking and lifecycle operations only after customer confirmation of a stored proposal. Its confirmation result and the booking event share a transaction.
+
 The provider profile row is the shared transaction lock for schedule/exception writes, booking creation, reschedule, transitions and expiry. Booking creation and reschedule take that lock before reading eligible service/category/provider-account records under shared row locks. This serializes same-provider mutations and avoids stale availability decisions. The database additionally enforces:
 
 ```sql

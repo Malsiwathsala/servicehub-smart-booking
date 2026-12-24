@@ -139,6 +139,12 @@ public class BookingService {
         return detail(BookingStore.Scope.CUSTOMER, customer, id);
     }
 
+    /** Owner-scoped snapshot for a caller that already holds the provider lock. */
+    public BookingDtos.Detail customerSnapshot(UUID customer, UUID id) {
+        requireRole(customer, Role.CUSTOMER);
+        return store.readDetail(BookingStore.Scope.CUSTOMER, customer, id);
+    }
+
     public BookingDtos.Detail providerDetail(UUID actor, UUID id) {
         requireRole(actor, Role.PROVIDER);
         return detail(BookingStore.Scope.PROVIDER, profiles.own(actor).id(), id);
@@ -147,6 +153,11 @@ public class BookingService {
     public PageResponse<BookingDtos.BookingView> customerList(UUID actor, BookingDtos.Filters filters) {
         requireRole(actor, Role.CUSTOMER);
         return list(BookingStore.Scope.CUSTOMER, actor, filters);
+    }
+
+    public PageResponse<BookingDtos.BookingView> customerSnapshotList(UUID actor, BookingDtos.Filters filters) {
+        requireRole(actor, Role.CUSTOMER);
+        return store.list(BookingStore.Scope.CUSTOMER, actor, filters, clock.instant());
     }
 
     public PageResponse<BookingDtos.BookingView> providerList(UUID actor, BookingDtos.Filters filters) {

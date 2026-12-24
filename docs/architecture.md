@@ -116,5 +116,8 @@ See [Booking engine](booking-engine.md) for endpoint contracts, timezone handlin
 - [ADR-0002: Authentication and Double-Booking Prevention](adr/0002-auth-and-double-booking.md)
 - [ADR-0003: Administrative access and catalog restrictions](adr/0003-administrative-controls.md)
 - [ADR-0004: Verified review lifecycle](adr/0004-verified-review-lifecycle.md)
+- [ADR-0005: Booking assistant and explicit confirmation](adr/0005-booking-assistant.md)
+
+The [booking assistant](ai-booking-agent.md) uses the existing catalog and booking services through a bounded Spring AI tool allowlist. Conversation generation and appointment confirmation use separate transaction boundaries.
 
 See [Frontend authentication](frontend-authentication.md) for session lifecycle, CSRF, route guards and testing.

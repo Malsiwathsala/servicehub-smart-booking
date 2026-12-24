@@ -5,12 +5,12 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
-final class CatalogDtos {
+public final class CatalogDtos {
     private CatalogDtos() {}
 
     enum ServiceStatus { ACTIVE, INACTIVE, ARCHIVED }
     enum AvailabilityStatus { ACTIVE, INACTIVE }
-    enum DeliveryMode { ON_SITE, AT_PROVIDER, ONLINE }
+    public enum DeliveryMode { ON_SITE, AT_PROVIDER, ONLINE }
 
     record CategoryRequest(
             @NotBlank @Size(max = 100) String name,
@@ -19,7 +19,7 @@ final class CatalogDtos {
 
     record CategoryStatusRequest(@NotNull Boolean active) {}
 
-    record PublicCategory(UUID id, String name, String description, String slug) {}
+    public record PublicCategory(UUID id, String name, String description, String slug) {}
     record AdminCategory(UUID id, String name, String description, String slug, boolean active,
             Instant createdAt, Instant updatedAt) {}
 
@@ -39,7 +39,7 @@ final class CatalogDtos {
             BigDecimal price, String currency, int durationMinutes, DeliveryMode deliveryMode,
             String serviceLocation, ServiceStatus status, Instant createdAt, Instant updatedAt) {}
 
-    record PublicService(UUID id, UUID providerId, String providerName, UUID categoryId, String categoryName,
+    public record PublicService(UUID id, UUID providerId, String providerName, UUID categoryId, String categoryName,
             String categorySlug, String name, String description, BigDecimal price, String currency,
             int durationMinutes, DeliveryMode deliveryMode, String serviceLocation, Instant createdAt,
             BigDecimal averageRating, long reviewCount) {}

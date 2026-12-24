@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Profile("!local")
-class Categories {
+public class Categories {
     private final ServiceCategoryRepository categories;
     private final Clock clock;
     private final AdminAudit audit;
@@ -26,7 +26,7 @@ class Categories {
         this.audit = audit;
     }
 
-    PageResponse<CatalogDtos.PublicCategory> active(int page, int size) {
+    public PageResponse<CatalogDtos.PublicCategory> active(int page, int size) {
         return PageResponse.from(categories.findByActiveTrue(CatalogPagination.categories(page, size))
                 .map(ServiceCategory::publicView));
     }

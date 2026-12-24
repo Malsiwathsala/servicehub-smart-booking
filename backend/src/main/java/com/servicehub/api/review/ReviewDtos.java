@@ -7,7 +7,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-final class ReviewDtos {
+public final class ReviewDtos {
     private ReviewDtos() {}
 
     enum Status { PUBLISHED, HIDDEN, WITHDRAWN }
@@ -37,7 +37,7 @@ final class ReviewDtos {
         @Override public String toString() { return "OwnedReview[redacted]"; }
     }
     record Eligibility(boolean eligible, String reason, Owned review) {}
-    record Summary(BigDecimal averageRating, long reviewCount, long one, long two, long three, long four, long five) {}
+    public record Summary(BigDecimal averageRating, long reviewCount, long one, long two, long three, long four, long five) {}
     record Audit(UUID actorId, String beforeStatus, String afterStatus, String reason, Instant occurredAt) {
         @Override public String toString() { return "ReviewAudit[redacted]"; }
     }

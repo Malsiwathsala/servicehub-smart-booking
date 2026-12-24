@@ -38,6 +38,10 @@ public class AvailabilityCalculator {
         this.interval = interval;
     }
 
+    public String timeZone(UUID providerId) {
+        return store.schedule(providerId).zone().getId();
+    }
+
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public AvailabilityDtos.Slots slots(UUID serviceId, LocalDate from, LocalDate to) {
         if (from.isAfter(to) || ChronoUnit.DAYS.between(from, to) >= 31 || from.getYear() < 1 || to.getYear() > 9999) {

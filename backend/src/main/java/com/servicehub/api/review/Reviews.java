@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Profile("!local")
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-class Reviews {
+public class Reviews {
     private static final String BASE = " FROM reviews r JOIN bookings b ON b.id=r.booking_id\n";
     private static final String VISIBLE_SERVICE = """
              JOIN services s ON s.id=b.service_id JOIN provider_profiles p ON p.id=b.provider_id

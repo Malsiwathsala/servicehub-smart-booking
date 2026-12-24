@@ -156,6 +156,7 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 6.2 adds the provider dashboard, including business profile, service, availability and appointment management. See [provider dashboard](docs/provider-dashboard.md).
 - Phase 7 adds administrator account controls, provider restrictions, category management, monitoring, analytics and administrative auditing. See [administrator dashboard](docs/admin-dashboard.md).
 - Phase 8 adds verified customer reviews, public rating summaries and discovery filters, provider feedback, and administrator moderation. See [ratings and reviews](docs/ratings-and-reviews.md).
+- Phase 9.1 adds the customer-only booking assistant backend, with Spring AI, Gemini and explicit appointment confirmation. The chat interface is planned for Phase 9.2. See [booking assistant setup](docs/ai-booking-agent.md).
 
 ### Verify builds
 

@@ -31,7 +31,7 @@ class ServiceDiscovery {
             JOIN provider_profiles p ON p.id=s.provider_id
             JOIN users u ON u.id=p.user_id
             JOIN service_categories c ON c.id=s.category_id
-            WHERE s.status='ACTIVE' AND p.status='ACTIVE' AND c.active
+            WHERE s.status='ACTIVE' AND p.status='ACTIVE' AND NOT p.admin_restricted AND c.active
               AND u.status='ACTIVE' AND u.role='PROVIDER'
             """;
     private final NamedParameterJdbcTemplate jdbc;

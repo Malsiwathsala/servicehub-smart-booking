@@ -23,9 +23,9 @@ All modules live under `com.servicehub.api`:
 | `catalog` | Categories, services management, keyword discovery/filtering | Implemented (Phase 3) |
 | `availability` | Weekly schedule rules, date exceptions, timezone-aware slot generation | Implemented (Phase 4) |
 | `booking` | Booking lifecycle, state machine, history, idempotency, double-booking guard | Implemented (Phase 4) |
-| `review` | Verified booking reviews, provider replies, rating aggregates | Planned (Phase 6) |
-| `notification` | In-app notifications and email adapter via `AFTER_COMMIT` events | Planned (Phase 6) |
-| `admin` | Category management in catalog (Phase 3), moderation and KPIs (Phase 5) | Partial (Phase 3) |
+| `review` | Verified booking reviews, provider replies, rating aggregates | Planned |
+| `notification` | In-app notifications and email adapter via `AFTER_COMMIT` events | Planned |
+| `admin` | Account status, provider restrictions, monitoring, reporting and transactional audit | Implemented (Phase 7) |
 | `search` | Future `pgvector` semantic / hybrid search port | Planned (Phase 8) |
 
 ### Boundary Rules
@@ -35,7 +35,7 @@ All modules live under `com.servicehub.api`:
 
 ## Frontend architecture and routing
 
-Phase 5.12 verifies the frontend against the existing API and the dedicated PostgreSQL 17 test database. Phase 6.1 implements customer appointment management. Phase 6.2 implements provider onboarding, business and service management, availability and appointment lifecycle actions. Administrator management screens remain protected placeholders. See [customer dashboard](customer-dashboard.md), [provider dashboard](provider-dashboard.md) and [testing and quality assurance](frontend-testing-and-quality-assurance.md).
+The customer and provider workspaces handle their respective appointment and business workflows. The lazy-loaded administrator workspace adds account access controls, provider restrictions, category management, monitoring and reporting. A role guard protects the workspace, and the API client binds requests to the active account. See [customer dashboard](customer-dashboard.md), [provider dashboard](provider-dashboard.md) and [administrator dashboard](admin-dashboard.md).
 
 Milestone 5.1 establishes the Serviva frontend application shell, using React Router's browser router and nested outlets. The app entry point renders the router once, while feature pages define their own presentation. The route tree includes an application-level error element for rendering failures, an explicit 403 page and a catch-all 404 page.
 
@@ -56,7 +56,7 @@ Use `@/` (Vite alias for `src/`) for imports across directories and relative imp
 | Public | `/`, `/services`, `/services/:serviceId`, `/providers/:providerId`, `/login`, `/register` |
 | Customer | `/customer/dashboard`, `/customer/bookings`, `/customer/bookings/:bookingId`, `/customer/account`, `/customer/booking/review`, `/customer/booking/result/:bookingId` |
 | Provider | `/provider/dashboard`, `/provider/profile`, `/provider/services`, `/provider/services/new`, `/provider/services/:serviceId`, `/provider/availability`, `/provider/bookings`, `/provider/bookings/:bookingId` |
-| Administrator | `/admin/dashboard`, `/admin/categories`, `/admin/bookings` |
+| Administrator | `/admin/dashboard`, `/admin/users`, `/admin/users/:id`, `/admin/providers`, `/admin/providers/:id`, `/admin/categories`, `/admin/services`, `/admin/services/:id`, `/admin/bookings`, `/admin/bookings/:id`, `/admin/analytics`, `/admin/account` |
 | System | `/403`, catch-all 404 |
 
 The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Customer pages load by route and use the existing authenticated client for owner-scoped reads and confirmed changes. Milestone 5.5 adds authentication state and role guards to dashboard URLs. Milestone 5.6 implements the public login and registration pages with the shared authentication context, backend-aligned validation and verified role-based navigation. Backend authorization remains the source of truth.
@@ -114,5 +114,6 @@ See [Booking engine](booking-engine.md) for endpoint contracts, timezone handlin
 
 - [ADR-0001: Modular Monolith and Technology Stack](adr/0001-modular-monolith-and-stack.md)
 - [ADR-0002: Authentication and Double-Booking Prevention](adr/0002-auth-and-double-booking.md)
+- [ADR-0003: Administrative access and catalog restrictions](adr/0003-administrative-controls.md)
 
 See [Frontend authentication](frontend-authentication.md) for session lifecycle, CSRF, route guards and testing.

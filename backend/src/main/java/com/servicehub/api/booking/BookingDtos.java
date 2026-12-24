@@ -31,6 +31,11 @@ public final class BookingDtos {
             String currency, int durationMinutes, String deliveryMode, String serviceLocation,
             String customerAddress, String customerNotes, String reason, Instant createdAt, Instant updatedAt) {
         @Override public String toString() { return "BookingView[redacted]"; }
+
+        BookingView administrativeSummary() {
+            return new BookingView(id,customerId,providerId,serviceId,startsAt,endsAt,status,pendingExpiresAt,
+                    serviceName,price,currency,durationMinutes,deliveryMode,serviceLocation,null,null,null,createdAt,updatedAt);
+        }
     }
 
     public record EventView(long id, String eventType, UUID actorId, String actorRole, Status previousStatus,

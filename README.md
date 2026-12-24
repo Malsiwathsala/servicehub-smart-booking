@@ -105,7 +105,7 @@ npm run dev
 
 Open `http://localhost:5173`. Vite proxies requests under `/api` to the local backend, so `http://localhost:5173/api/health` also works with both servers running.
 
-The frontend uses React Router with nested public and dashboard layouts. The customer workspace provides an overview, appointment management and read-only account information. The provider workspace supports onboarding, profile and service management, weekly hours, closures and appointment actions. Administrator workspace feature pages remain placeholders. Role-specific layouts require a verified session and matching role. See [frontend authentication](docs/frontend-authentication.md), [customer workspace](docs/customer-dashboard.md) and [provider workspace](docs/provider-dashboard.md).
+The frontend uses React Router with nested public and dashboard layouts. The customer workspace supports appointment management. The provider workspace supports onboarding, service management, scheduling and appointment actions. The administrator workspace manages account access, provider catalog restrictions and categories, and monitors services, appointments and platform activity. Each workspace requires a verified session and matching role. See the [customer workspace](docs/customer-dashboard.md), [provider workspace](docs/provider-dashboard.md) and [administrator workspace](docs/admin-dashboard.md).
 
 The Serviva light-theme design system uses semantic Tailwind tokens, locally bundled Inter, Lucide icons and reusable UI components. Open `http://localhost:5173/design-system` during frontend development to preview the components. The showcase is excluded from production routing. See [design-system documentation](docs/design-system.md) for usage and accessibility conventions.
 
@@ -153,7 +153,8 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 5.11 responsive and accessibility improvements, route-level code splitting and browser quality audit. See [frontend quality and accessibility](docs/frontend-quality-and-accessibility.md).
 - Phase 5.12 covers frontend and backend regression verification, integrated booking and security checks, and targeted development dependency patches. See [testing and quality assurance](docs/frontend-testing-and-quality-assurance.md).
 - Phase 6.1 adds the customer dashboard, including appointment details, cancellation and rescheduling. See [customer dashboard](docs/customer-dashboard.md).
-- Phase 6.2 adds the provider dashboard, including business profile, service, availability and appointment management. Administrator dashboard workflows remain future work. See [provider dashboard](docs/provider-dashboard.md).
+- Phase 6.2 adds the provider dashboard, including business profile, service, availability and appointment management. See [provider dashboard](docs/provider-dashboard.md).
+- Phase 7 adds administrator account controls, provider restrictions, category management, monitoring, analytics and administrative auditing. See [administrator dashboard](docs/admin-dashboard.md).
 
 ### Verify builds
 

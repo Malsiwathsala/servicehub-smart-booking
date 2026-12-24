@@ -156,7 +156,9 @@ public class BookingService {
 
     public PageResponse<BookingDtos.BookingView> adminList(UUID actor, BookingDtos.Filters filters) {
         requireRole(actor, Role.ADMIN);
-        return list(BookingStore.Scope.ADMIN, null, filters);
+        var page = list(BookingStore.Scope.ADMIN, null, filters);
+        return new PageResponse<>(page.items().stream().map(BookingDtos.BookingView::administrativeSummary).toList(),
+                page.page(), page.size(), page.totalItems(), page.totalPages());
     }
 
     private BookingDtos.Detail transition(BookingStore.Scope scope, UUID owner, UUID provider, UUID id, UUID actor,

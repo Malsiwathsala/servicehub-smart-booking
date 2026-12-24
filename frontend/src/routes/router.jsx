@@ -5,8 +5,6 @@ import DashboardLayout from '@/layouts/DashboardLayout'
 import HomePage from '@/pages/HomePage'
 import { ForbiddenPage, NotFoundPage, RouteErrorPage } from '@/pages/SystemPages'
 import { LoginPage, RegisterPage } from '@/features/auth/AuthPages'
-import { AdminBookingsPage } from '@/features/bookings/BookingPages'
-import { AdminDashboardPage, AdminCategoriesPage } from '@/features/admin/AdminPages'
 import Spinner from '@/components/ui/Spinner'
 import RequireRole from './RequireRole'
 
@@ -27,10 +25,27 @@ const providerLinks = [
 ]
 
 const administratorLinks = [
-  { to: 'dashboard', label: 'Dashboard' },
+  { to: 'dashboard', label: 'Overview' },
+  { to: 'users', label: 'Users' },
+  { to: 'providers', label: 'Providers' },
   { to: 'categories', label: 'Categories' },
-  { to: 'bookings', label: 'Bookings' },
+  { to: 'services', label: 'Services' },
+  { to: 'bookings', label: 'Appointments' },
+  { to: 'analytics', label: 'Analytics' },
+  { to: 'account', label: 'My account' },
 ]
+
+const administratorDirectories = [
+  ['users', 'Users'], ['providers', 'Providers'], ['services', 'Services'], ['bookings', 'Appointments'],
+]
+
+function adminDirectory(resource, detail = false) {
+  return async () => {
+    const { DirectoryPage, DirectoryDetail } = await import('@/features/admin/AdminDirectoryPages')
+    const Page = detail ? DirectoryDetail : DirectoryPage
+    return { Component: () => <Page resource={resource} /> }
+  }
+}
 
 function PageTitleLayout() {
   const matches = useMatches()
@@ -94,14 +109,20 @@ export const router = createBrowserRouter(
         </Route>
       </Route>
       <Route element={<RequireRole role="ADMIN" />}>
-        <Route
-          path="admin"
-          element={<DashboardLayout title="Administrator" links={administratorLinks} />}
-        >
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" handle={{ title: 'Dashboard' }} element={<AdminDashboardPage />} />
-          <Route path="categories" handle={{ title: 'Categories' }} element={<AdminCategoriesPage />} />
-          <Route path="bookings" handle={{ title: 'Bookings' }} element={<AdminBookingsPage />} />
+        <Route path="admin" element={<DashboardLayout title="Administrator" links={administratorLinks} preview={false} />}>
+          <Route lazy={async () => ({ Component: (await import('@/features/admin/AdminWorkspace')).default })}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" handle={{ title: 'Administrator overview' }} lazy={async () => ({ Component: (await import('@/features/admin/AdminReportingPages')).AdminDashboardPage })} />
+            <Route path="analytics" handle={{ title: 'Platform analytics' }} lazy={async () => ({ Component: (await import('@/features/admin/AdminReportingPages')).AdminAnalyticsPage })} />
+            <Route path="account" handle={{ title: 'My account' }} lazy={async () => ({ Component: (await import('@/features/admin/AdminReportingPages')).AdminAccountPage })} />
+            <Route path="categories" handle={{ title: 'Categories' }} lazy={async () => ({ Component: (await import('@/features/admin/AdminCategoriesPage')).default })} />
+            {administratorDirectories.map(([resource, title]) => (
+              <Route key={resource} path={resource}>
+                <Route index handle={{ title }} lazy={adminDirectory(resource)} />
+                <Route path=":id" handle={{ title: `${title} details` }} lazy={adminDirectory(resource, true)} />
+              </Route>
+            ))}
+          </Route>
         </Route>
       </Route>
     </Route>,

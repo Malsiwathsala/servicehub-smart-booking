@@ -1,6 +1,6 @@
 ﻿# Provider and service management
 
-ServiceHub is the backend project. Serviva is the public frontend brand. The provider and catalog modules use the existing Spring Security JWT authentication, native PostgreSQL, Spring Data JPA and Flyway.
+ServiceHub is the backend project. Serviva is the public frontend brand. The provider and catalog modules use the existing Spring Security JWT authentication, native PostgreSQL, Spring Data JPA and Flyway. Administrative provider restrictions apply to public profiles, services and booking eligibility, while provider edits retain their existing ownership rules. See [administrator moderation policies](admin-dashboard.md#account-and-visibility-policies).
 
 ## Database
 

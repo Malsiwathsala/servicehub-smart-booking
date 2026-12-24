@@ -60,6 +60,7 @@ class ServiceManagementIntegrationTest extends PostgresIntegrationTestBase {
     @AfterEach
     void cleanup() {
         for (UUID account : accounts) {
+            jdbc.update("DELETE FROM admin_audit_events WHERE actor_id=?", account);
             jdbc.update("DELETE FROM services WHERE provider_id IN (SELECT id FROM provider_profiles WHERE user_id=?)", account);
             jdbc.update("DELETE FROM provider_profiles WHERE user_id=?", account);
             jdbc.update("DELETE FROM users WHERE id=?", account);

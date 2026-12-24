@@ -49,8 +49,15 @@ function setup({ path = '/login', state, role = 'CUSTOMER', loginError, register
 }
 
 const password = 'fixture-password'
+async function readyEmail() {
+  return waitFor(() => {
+    const email = screen.getByLabelText(/^Email address/)
+    expect(email.disabled).toBe(false)
+    return email
+  })
+}
 async function fillLogin() {
-  fireEvent.change(await screen.findByLabelText(/^Email address/), { target: { value: 'fixture@example.test' } })
+  fireEvent.change(await readyEmail(), { target: { value: 'fixture@example.test' } })
   fireEvent.change(screen.getByLabelText(/^Password\s*\*?$/), { target: { value: password } })
 }
 async function fillRegistration(confirmation = password) {
@@ -62,7 +69,7 @@ async function fillRegistration(confirmation = password) {
 describe('login page', () => {
   it('renders accessible fields and validates required fields with focus', async () => {
     setup()
-    const email = await screen.findByLabelText(/^Email address/)
+    const email = await readyEmail()
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
     expect(await screen.findByText('Enter your email address.')).toBeTruthy()

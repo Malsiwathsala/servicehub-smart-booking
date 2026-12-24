@@ -5,34 +5,25 @@ import DashboardLayout from '@/layouts/DashboardLayout'
 import HomePage from '@/pages/HomePage'
 import { ForbiddenPage, NotFoundPage, RouteErrorPage } from '@/pages/SystemPages'
 import { LoginPage, RegisterPage } from '@/features/auth/AuthPages'
-import CustomerDashboardPage from '@/features/customer/CustomerDashboardPage'
-import {
-  CustomerBookingsPage,
-  CustomerBookingDetailsPage,
-  ProviderBookingsPage,
-  AdminBookingsPage,
-} from '@/features/bookings/BookingPages'
-import {
-  ProviderDashboardPage,
-  ProviderProfilePage,
-  ProviderServicesPage,
-  ProviderAvailabilityPage,
-} from '@/features/provider/ProviderPages'
+import { AdminBookingsPage } from '@/features/bookings/BookingPages'
 import { AdminDashboardPage, AdminCategoriesPage } from '@/features/admin/AdminPages'
 import Spinner from '@/components/ui/Spinner'
 import RequireRole from './RequireRole'
 
 const customerLinks = [
-  { to: 'dashboard', label: 'Dashboard' },
-  { to: 'bookings', label: 'Bookings' },
+  { to: 'dashboard', label: 'Overview' },
+  { to: 'bookings', label: 'My appointments' },
+  { to: 'account', label: 'My account' },
+  { to: '/services', label: 'Browse services' },
 ]
 
 const providerLinks = [
-  { to: 'dashboard', label: 'Dashboard' },
-  { to: 'profile', label: 'Profile' },
-  { to: 'services', label: 'Services' },
+  { to: 'dashboard', label: 'Overview' },
+  { to: 'profile', label: 'Business profile' },
+  { to: 'services', label: 'My services' },
   { to: 'availability', label: 'Availability' },
-  { to: 'bookings', label: 'Bookings' },
+  { to: 'bookings', label: 'Appointments' },
+  { to: '/', label: 'Public website', end: true },
 ]
 
 const administratorLinks = [
@@ -76,21 +67,30 @@ export const router = createBrowserRouter(
         <Route path="*" handle={{ title: 'Page not found' }} element={<NotFoundPage />} />
       </Route>
       <Route element={<RequireRole role="CUSTOMER" />}>
-        <Route path="customer" element={<DashboardLayout title="Customer" links={customerLinks} />}>
+        <Route path="customer" element={<DashboardLayout title="Customer" links={customerLinks} preview={false} />}>
           <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" handle={{ title: 'Dashboard' }} element={<CustomerDashboardPage />} />
-          <Route path="bookings" handle={{ title: 'Bookings' }} element={<CustomerBookingsPage />} />
-          <Route path="bookings/:bookingId" handle={{ title: 'Booking details' }} element={<CustomerBookingDetailsPage />} />
+          <Route path="dashboard" handle={{ title: 'Customer dashboard' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerDashboardPage')).default })} />
+          <Route path="bookings" handle={{ title: 'My appointments' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAppointmentsPage')).default })} />
+          <Route path="bookings/:bookingId" handle={{ title: 'Booking details' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAppointmentDetails')).default })} />
+          <Route path="account" handle={{ title: 'My account' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAccountPage')).default })} />
         </Route>
       </Route>
       <Route element={<RequireRole role="PROVIDER" />}>
-        <Route path="provider" element={<DashboardLayout title="Provider" links={providerLinks} />}>
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" handle={{ title: 'Dashboard' }} element={<ProviderDashboardPage />} />
-          <Route path="profile" handle={{ title: 'Profile' }} element={<ProviderProfilePage />} />
-          <Route path="services" handle={{ title: 'Provider services' }} element={<ProviderServicesPage />} />
-          <Route path="availability" handle={{ title: 'Availability' }} element={<ProviderAvailabilityPage />} />
-          <Route path="bookings" handle={{ title: 'Bookings' }} element={<ProviderBookingsPage />} />
+        <Route path="provider" element={<DashboardLayout title="Provider" links={providerLinks} preview={false} />}>
+          <Route lazy={async () => ({ Component: (await import('@/features/provider/ProviderWorkspace')).default })}>
+            <Route index element={<Navigate to="dashboard" replace />} />
+            <Route path="dashboard" handle={{ title: 'Provider overview' }} lazy={async () => ({ Component: (await import('@/features/provider/ProviderDashboardPage')).default })} />
+            <Route path="profile" handle={{ title: 'Business profile' }} lazy={async () => ({ Component: (await import('@/features/provider/ProviderProfilePage')).default })} />
+            <Route path="services" handle={{ title: 'My services' }} lazy={async () => ({ Component: (await import('@/features/provider/ProviderServicesPage')).default })} />
+            <Route path="services/new" handle={{ title: 'Add service' }} lazy={async () => {
+              const { ProviderServicePage } = await import('@/features/provider/ProviderServicesPage')
+              return { Component: () => <ProviderServicePage create /> }
+            }} />
+            <Route path="services/:serviceId" handle={{ title: 'Service details' }} lazy={async () => ({ Component: (await import('@/features/provider/ProviderServicesPage')).ProviderServicePage })} />
+            <Route path="availability" handle={{ title: 'Availability' }} lazy={async () => ({ Component: (await import('@/features/provider/ProviderAvailabilityPage')).default })} />
+            <Route path="bookings" handle={{ title: 'Provider appointments' }} lazy={async () => ({ Component: (await import('@/features/provider/ProviderAppointmentsPage')).default })} />
+            <Route path="bookings/:bookingId" handle={{ title: 'Appointment details' }} lazy={async () => ({ Component: (await import('@/features/provider/ProviderAppointmentsPage')).ProviderAppointmentPage })} />
+          </Route>
         </Route>
       </Route>
       <Route element={<RequireRole role="ADMIN" />}>

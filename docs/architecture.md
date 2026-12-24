@@ -35,7 +35,7 @@ All modules live under `com.servicehub.api`:
 
 ## Frontend architecture and routing
 
-Phase 5.12 verifies the frontend against the existing API and the dedicated PostgreSQL 17 test database. The customer appointment submission and result flow is implemented. Workspace management screens remain protected placeholders. See [testing and quality assurance](frontend-testing-and-quality-assurance.md) for the verification scope and reproducible commands.
+Phase 5.12 verifies the frontend against the existing API and the dedicated PostgreSQL 17 test database. Phase 6.1 implements customer appointment management. Phase 6.2 implements provider onboarding, business and service management, availability and appointment lifecycle actions. Administrator management screens remain protected placeholders. See [customer dashboard](customer-dashboard.md), [provider dashboard](provider-dashboard.md) and [testing and quality assurance](frontend-testing-and-quality-assurance.md).
 
 Milestone 5.1 establishes the Serviva frontend application shell, using React Router's browser router and nested outlets. The app entry point renders the router once, while feature pages define their own presentation. The route tree includes an application-level error element for rendering failures, an explicit 403 page and a catch-all 404 page.
 
@@ -54,12 +54,12 @@ Use `@/` (Vite alias for `src/`) for imports across directories and relative imp
 | Area | Route paths |
 | --- | --- |
 | Public | `/`, `/services`, `/services/:serviceId`, `/providers/:providerId`, `/login`, `/register` |
-| Customer | `/customer/dashboard`, `/customer/bookings`, `/customer/bookings/:bookingId` |
-| Provider | `/provider/dashboard`, `/provider/profile`, `/provider/services`, `/provider/availability`, `/provider/bookings` |
+| Customer | `/customer/dashboard`, `/customer/bookings`, `/customer/bookings/:bookingId`, `/customer/account`, `/customer/booking/review`, `/customer/booking/result/:bookingId` |
+| Provider | `/provider/dashboard`, `/provider/profile`, `/provider/services`, `/provider/services/new`, `/provider/services/:serviceId`, `/provider/availability`, `/provider/bookings`, `/provider/bookings/:bookingId` |
 | Administrator | `/admin/dashboard`, `/admin/categories`, `/admin/bookings` |
 | System | `/403`, catch-all 404 |
 
-The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Layouts and client-side navigation are implemented. Workspace feature routes show clearly identified placeholders. Milestone 5.5 adds authentication state and role guards to dashboard URLs. Milestone 5.6 implements the public login and registration pages with the shared authentication context, backend-aligned validation and verified role-based navigation. Backend authorization remains the source of truth.
+The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Customer pages load by route and use the existing authenticated client for owner-scoped reads and confirmed changes. Milestone 5.5 adds authentication state and role guards to dashboard URLs. Milestone 5.6 implements the public login and registration pages with the shared authentication context, backend-aligned validation and verified role-based navigation. Backend authorization remains the source of truth.
 
 The public `VITE_API_BASE_URL` configuration defaults to `/api` in `src/lib/config.js`. The Vite development proxy continues forwarding `/api` to the backend. The Fetch client uses this configuration and attaches credentials only to the appropriate API requests. Use `frontend/.env.local` to override the public URL if necessary and keep credentials outside all `VITE_` variables. Production hosting must provide an SPA history fallback to `index.html` for frontend routes while proxying API requests separately.
 

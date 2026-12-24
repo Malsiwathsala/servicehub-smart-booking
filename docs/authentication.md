@@ -63,6 +63,8 @@ CORS rejections may be handled directly by Spring's CORS filter. Invalid bearer 
 
 ## Authorization
 
+The customer booking assistant follows the existing CUSTOMER boundary. Its conversation and proposal APIs enforce owner scope. Confirmation also rechecks the account status inside the booking transaction. See [booking assistant authentication](ai-booking-agent.md#tools-and-endpoints).
+
 Spring Security protects the current user profile and reserves /api/customer/** for CUSTOMER, /api/provider/** for PROVIDER and /api/admin/** for ADMIN. These namespaces are authorization boundaries for later features. All other routes are denied unless explicitly permitted. The provider and catalog endpoints enforce resource-level ownership as described in [Service management](service-management.md). Booking and other future endpoints must also enforce resource-level ownership and access checks.
 
 Administrator provisioning is a deliberate database operator action. First register an ordinary account, verify the owner's identity independently, and obtain its user UUID. An authorized operator with database access can promote the verified account and revoke its existing sessions in one transaction. In psql, replace the placeholder with the verified UUID before executing:

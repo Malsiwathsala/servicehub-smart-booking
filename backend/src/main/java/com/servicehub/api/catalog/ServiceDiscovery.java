@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Profile("!local")
-class ServiceDiscovery {
+public class ServiceDiscovery {
     private static final BigDecimal MAX_PRICE = new BigDecimal("9999999999.99");
     private static final String SELECT = """
             SELECT s.id,s.provider_id,p.business_name,s.category_id,c.name AS category_name,c.slug,
@@ -47,7 +47,7 @@ class ServiceDiscovery {
         this.jdbc = jdbc;
     }
 
-    record Filters(String q, UUID categoryId, UUID providerId, BigDecimal minPrice, BigDecimal maxPrice,
+    public record Filters(String q, UUID categoryId, UUID providerId, BigDecimal minPrice, BigDecimal maxPrice,
             String location, String currency, BigDecimal minRating) {}
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -108,7 +108,7 @@ class ServiceDiscovery {
         return PageResponse.from(new PageImpl<>(items, pageable, total));
     }
 
-    CatalogDtos.PublicService detail(UUID id) {
+    public CatalogDtos.PublicService detail(UUID id) {
         return jdbc.query(SELECT + VISIBLE + RATINGS + PUBLIC + " AND s.id=:id", new MapSqlParameterSource("id", id), ServiceDiscovery::map)
                 .stream().findFirst().orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
                         "SERVICE_NOT_FOUND", "Service not found", "The service was not found."));

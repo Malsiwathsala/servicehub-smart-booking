@@ -8,7 +8,7 @@ ServiceHub is built as a **modular monolith** to keep domain boundaries crisp wh
 - **Backend:** Java 21, Spring Boot 4.1.2, Spring Web MVC, Spring Security 7, Spring Data JPA (Hibernate 7.4), Bean Validation
 - **Database:** PostgreSQL 17, Flyway 12.4
 - **Local Infrastructure:** Native PostgreSQL on port 5433
-- **Testing:** JUnit 6, MockMvc, native PostgreSQL integration tests, Vitest (planned)
+- **Testing:** JUnit 6, MockMvc, native PostgreSQL integration tests, Vitest + React Testing Library + axe-core
 
 ## Backend Module Boundaries
 
@@ -43,7 +43,7 @@ Milestone 5.1 establishes the Serviva frontend application shell, using React Ro
 | --- | --- |
 | `src/app/` | Application composition and router provider |
 | `src/components/` | Reusable brand, navigation and placeholder components |
-| `src/features/` | Auth, services, bookings, customer, provider and admin pages |
+| `src/features/` | Auth, services, bookings, customer, provider, admin, reviews and AI assistant pages |
 | `src/layouts/` | Public and role-specific dashboard layout foundations |
 | `src/lib/` | Public frontend configuration and reusable Fetch client |
 | `src/pages/` | Home and system pages |
@@ -54,7 +54,7 @@ Use `@/` (Vite alias for `src/`) for imports across directories and relative imp
 | Area | Route paths |
 | --- | --- |
 | Public | `/`, `/services`, `/services/:serviceId`, `/providers/:providerId`, `/login`, `/register` |
-| Customer | `/customer/dashboard`, `/customer/bookings`, `/customer/bookings/:bookingId`, `/customer/account`, `/customer/booking/review`, `/customer/booking/result/:bookingId`, `/customer/reviews`, `/customer/reviews/:reviewId` |
+| Customer | `/customer/dashboard`, `/customer/bookings`, `/customer/bookings/:bookingId`, `/customer/assistant`, `/customer/account`, `/customer/booking/review`, `/customer/booking/result/:bookingId`, `/customer/reviews`, `/customer/reviews/:reviewId` |
 | Provider | `/provider/dashboard`, `/provider/profile`, `/provider/services`, `/provider/services/new`, `/provider/services/:serviceId`, `/provider/availability`, `/provider/bookings`, `/provider/bookings/:bookingId`, `/provider/reviews` |
 | Administrator | `/admin/dashboard`, `/admin/users`, `/admin/users/:id`, `/admin/providers`, `/admin/providers/:id`, `/admin/categories`, `/admin/services`, `/admin/services/:id`, `/admin/bookings`, `/admin/bookings/:id`, `/admin/analytics`, `/admin/account`, `/admin/reviews`, `/admin/reviews/:reviewId` |
 | System | `/403`, catch-all 404 |
@@ -116,5 +116,8 @@ See [Booking engine](booking-engine.md) for endpoint contracts, timezone handlin
 - [ADR-0002: Authentication and Double-Booking Prevention](adr/0002-auth-and-double-booking.md)
 - [ADR-0003: Administrative access and catalog restrictions](adr/0003-administrative-controls.md)
 - [ADR-0004: Verified review lifecycle](adr/0004-verified-review-lifecycle.md)
+- [ADR-0005: Booking assistant and explicit confirmation](adr/0005-booking-assistant.md)
+
+The [booking assistant](ai-booking-agent.md) uses the existing catalog and booking services through a bounded Spring AI tool allowlist. Conversation generation and appointment confirmation use separate transaction boundaries.
 
 See [Frontend authentication](frontend-authentication.md) for session lifecycle, CSRF, route guards and testing.

@@ -105,7 +105,7 @@ npm run dev
 
 Open `http://localhost:5173`. Vite proxies requests under `/api` to the local backend, so `http://localhost:5173/api/health` also works with both servers running.
 
-The frontend uses React Router with nested public and dashboard layouts. The customer workspace supports appointment management. The provider workspace supports onboarding, service management, scheduling and appointment actions. The administrator workspace manages account access, provider catalog restrictions and categories, and monitors services, appointments and platform activity. Each workspace requires a verified session and matching role. See the [customer workspace](docs/customer-dashboard.md), [provider workspace](docs/provider-dashboard.md) and [administrator workspace](docs/admin-dashboard.md).
+The frontend uses React Router with nested public and dashboard layouts. The customer workspace supports appointment management and the AI booking assistant. The provider workspace supports onboarding, service management, scheduling and appointment actions. The administrator workspace manages account access, provider catalog restrictions and categories, and monitors services, appointments and platform activity. Each workspace requires a verified session and matching role. See the [customer workspace](docs/customer-dashboard.md), [booking assistant](docs/ai-booking-agent.md), [provider workspace](docs/provider-dashboard.md) and [administrator workspace](docs/admin-dashboard.md).
 
 The Serviva light-theme design system uses semantic Tailwind tokens, locally bundled Inter, Lucide icons and reusable UI components. Open `http://localhost:5173/design-system` during frontend development to preview the components. The showcase is excluded from production routing. See [design-system documentation](docs/design-system.md) for usage and accessibility conventions.
 
@@ -156,6 +156,9 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 6.2 adds the provider dashboard, including business profile, service, availability and appointment management. See [provider dashboard](docs/provider-dashboard.md).
 - Phase 7 adds administrator account controls, provider restrictions, category management, monitoring, analytics and administrative auditing. See [administrator dashboard](docs/admin-dashboard.md).
 - Phase 8 adds verified customer reviews, public rating summaries and discovery filters, provider feedback, and administrator moderation. See [ratings and reviews](docs/ratings-and-reviews.md).
+- Phase 9.1 adds the customer-only booking assistant backend, with Spring AI, Gemini and explicit appointment confirmation. See [booking assistant setup](docs/ai-booking-agent.md).
+- Phase 9.2 adds the customer-only `/customer/assistant` React chat interface in JavaScript/JSX with conversation management, structured tool cards, English and Sinhala support, privacy notices, safe retries, and explicit appointment confirmation dialogs. See [booking assistant](docs/ai-booking-agent.md#frontend-chat-interface-phase-92).
+- Phase 9.3 adds AI dismissal/reschedule/duplicate-confirm regression tests, live HTTP smoke verification against `servicehub_test` (`AI_ENABLED=false`), and documents remaining external verification gates (live Gemini API key and Chrome remote debugging). See [Phase 9.3 verification snapshot](docs/ai-booking-agent.md#phase-93-verification-snapshot-2026-12-24).
 
 ### Verify builds
 

@@ -11,6 +11,7 @@ import RequireRole from './RequireRole'
 const customerLinks = [
   { to: 'dashboard', label: 'Overview' },
   { to: 'bookings', label: 'My appointments' },
+  { to: 'assistant', label: 'AI Assistant' },
   { to: 'account', label: 'My account' },
   { to: 'reviews', label: 'My reviews' },
   { to: '/services', label: 'Browse services' },
@@ -90,6 +91,7 @@ export const router = createBrowserRouter(
           <Route path="dashboard" handle={{ title: 'Customer dashboard' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerDashboardPage')).default })} />
           <Route path="bookings" handle={{ title: 'My appointments' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAppointmentsPage')).default })} />
           <Route path="bookings/:bookingId" handle={{ title: 'Booking details' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAppointmentDetails')).default })} />
+          <Route path="assistant" handle={{ title: 'AI Assistant' }} lazy={async () => ({ Component: (await import('@/features/assistant/AssistantPage')).default })} />
           <Route path="account" handle={{ title: 'My account' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAccountPage')).default })} />
           <Route path="reviews" handle={{ title: 'My reviews' }} lazy={async () => ({ Component: (await import('@/features/reviews/CustomerReviews')).CustomerReviews })} />
           <Route path="reviews/:reviewId" handle={{ title: 'Review details' }} lazy={async () => ({ Component: (await import('@/features/reviews/CustomerReviews')).CustomerReviewDetail })} />

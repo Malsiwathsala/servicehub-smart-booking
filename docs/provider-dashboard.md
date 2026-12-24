@@ -9,6 +9,7 @@ The provider workspace uses the shared React Router dashboard layout and PROVIDE
 | `/provider/services`, `/provider/services/new`, `/provider/services/:serviceId` | Browse, create, edit and manage owned services |
 | `/provider/availability` | Weekly hours, time zone and dated closures |
 | `/provider/bookings`, `/provider/bookings/:bookingId` | Filter, inspect and act on owned appointments |
+| `/provider/reviews` | Read-only customer feedback with service and star filters, and a public rating summary |
 
 ## Onboarding and catalog
 

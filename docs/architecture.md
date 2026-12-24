@@ -23,10 +23,10 @@ All modules live under `com.servicehub.api`:
 | `catalog` | Categories, services management, keyword discovery/filtering | Implemented (Phase 3) |
 | `availability` | Weekly schedule rules, date exceptions, timezone-aware slot generation | Implemented (Phase 4) |
 | `booking` | Booking lifecycle, state machine, history, idempotency, double-booking guard | Implemented (Phase 4) |
-| `review` | Verified booking reviews, provider replies, rating aggregates | Planned |
+| `review` | Verified booking reviews, public rating aggregates, provider feedback and administrative moderation | Implemented (Phase 8) |
 | `notification` | In-app notifications and email adapter via `AFTER_COMMIT` events | Planned |
 | `admin` | Account status, provider restrictions, monitoring, reporting and transactional audit | Implemented (Phase 7) |
-| `search` | Future `pgvector` semantic / hybrid search port | Planned (Phase 8) |
+| `search` | Future semantic or hybrid search | Planned |
 
 ### Boundary Rules
 1. Modules communicate via public service interfaces and DTOs ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â never directly through another module's JPA repositories or entities.
@@ -54,9 +54,9 @@ Use `@/` (Vite alias for `src/`) for imports across directories and relative imp
 | Area | Route paths |
 | --- | --- |
 | Public | `/`, `/services`, `/services/:serviceId`, `/providers/:providerId`, `/login`, `/register` |
-| Customer | `/customer/dashboard`, `/customer/bookings`, `/customer/bookings/:bookingId`, `/customer/account`, `/customer/booking/review`, `/customer/booking/result/:bookingId` |
-| Provider | `/provider/dashboard`, `/provider/profile`, `/provider/services`, `/provider/services/new`, `/provider/services/:serviceId`, `/provider/availability`, `/provider/bookings`, `/provider/bookings/:bookingId` |
-| Administrator | `/admin/dashboard`, `/admin/users`, `/admin/users/:id`, `/admin/providers`, `/admin/providers/:id`, `/admin/categories`, `/admin/services`, `/admin/services/:id`, `/admin/bookings`, `/admin/bookings/:id`, `/admin/analytics`, `/admin/account` |
+| Customer | `/customer/dashboard`, `/customer/bookings`, `/customer/bookings/:bookingId`, `/customer/account`, `/customer/booking/review`, `/customer/booking/result/:bookingId`, `/customer/reviews`, `/customer/reviews/:reviewId` |
+| Provider | `/provider/dashboard`, `/provider/profile`, `/provider/services`, `/provider/services/new`, `/provider/services/:serviceId`, `/provider/availability`, `/provider/bookings`, `/provider/bookings/:bookingId`, `/provider/reviews` |
+| Administrator | `/admin/dashboard`, `/admin/users`, `/admin/users/:id`, `/admin/providers`, `/admin/providers/:id`, `/admin/categories`, `/admin/services`, `/admin/services/:id`, `/admin/bookings`, `/admin/bookings/:id`, `/admin/analytics`, `/admin/account`, `/admin/reviews`, `/admin/reviews/:reviewId` |
 | System | `/403`, catch-all 404 |
 
 The workspace roots `/customer`, `/provider` and `/admin` redirect to their dashboard paths. Customer pages load by route and use the existing authenticated client for owner-scoped reads and confirmed changes. Milestone 5.5 adds authentication state and role guards to dashboard URLs. Milestone 5.6 implements the public login and registration pages with the shared authentication context, backend-aligned validation and verified role-based navigation. Backend authorization remains the source of truth.
@@ -115,5 +115,6 @@ See [Booking engine](booking-engine.md) for endpoint contracts, timezone handlin
 - [ADR-0001: Modular Monolith and Technology Stack](adr/0001-modular-monolith-and-stack.md)
 - [ADR-0002: Authentication and Double-Booking Prevention](adr/0002-auth-and-double-booking.md)
 - [ADR-0003: Administrative access and catalog restrictions](adr/0003-administrative-controls.md)
+- [ADR-0004: Verified review lifecycle](adr/0004-verified-review-lifecycle.md)
 
 See [Frontend authentication](frontend-authentication.md) for session lifecycle, CSRF, route guards and testing.

@@ -1,6 +1,7 @@
 import { ArrowRight, Building2, Mail, MapPin, Phone } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { Button, EmptyState, ErrorState, Skeleton } from '@/components/ui'
+import PublicReviews from '@/features/reviews/PublicReviews'
 import CatalogBreadcrumbs from './CatalogBreadcrumbs'
 import { PublicResourceFailure, PublicResourceSkeleton } from './PublicResourceState'
 import ServiceCard from './ServiceCard'
@@ -66,6 +67,7 @@ export default function ProviderDetailsPage() {
         </div>
       </div>
       <ProviderServicesSection key={providerId} providerId={providerId} />
+      <PublicReviews key={`reviews-${providerId}`} resource="providers" id={providerId} />
     </section>
   )
 }

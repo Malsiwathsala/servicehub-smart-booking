@@ -12,6 +12,7 @@ const customerLinks = [
   { to: 'dashboard', label: 'Overview' },
   { to: 'bookings', label: 'My appointments' },
   { to: 'account', label: 'My account' },
+  { to: 'reviews', label: 'My reviews' },
   { to: '/services', label: 'Browse services' },
 ]
 
@@ -21,6 +22,7 @@ const providerLinks = [
   { to: 'services', label: 'My services' },
   { to: 'availability', label: 'Availability' },
   { to: 'bookings', label: 'Appointments' },
+  { to: 'reviews', label: 'Customer feedback' },
   { to: '/', label: 'Public website', end: true },
 ]
 
@@ -32,6 +34,7 @@ const administratorLinks = [
   { to: 'services', label: 'Services' },
   { to: 'bookings', label: 'Appointments' },
   { to: 'analytics', label: 'Analytics' },
+  { to: 'reviews', label: 'Review moderation' },
   { to: 'account', label: 'My account' },
 ]
 
@@ -88,6 +91,8 @@ export const router = createBrowserRouter(
           <Route path="bookings" handle={{ title: 'My appointments' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAppointmentsPage')).default })} />
           <Route path="bookings/:bookingId" handle={{ title: 'Booking details' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAppointmentDetails')).default })} />
           <Route path="account" handle={{ title: 'My account' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAccountPage')).default })} />
+          <Route path="reviews" handle={{ title: 'My reviews' }} lazy={async () => ({ Component: (await import('@/features/reviews/CustomerReviews')).CustomerReviews })} />
+          <Route path="reviews/:reviewId" handle={{ title: 'Review details' }} lazy={async () => ({ Component: (await import('@/features/reviews/CustomerReviews')).CustomerReviewDetail })} />
         </Route>
       </Route>
       <Route element={<RequireRole role="PROVIDER" />}>
@@ -103,6 +108,7 @@ export const router = createBrowserRouter(
             }} />
             <Route path="services/:serviceId" handle={{ title: 'Service details' }} lazy={async () => ({ Component: (await import('@/features/provider/ProviderServicesPage')).ProviderServicePage })} />
             <Route path="availability" handle={{ title: 'Availability' }} lazy={async () => ({ Component: (await import('@/features/provider/ProviderAvailabilityPage')).default })} />
+            <Route path="reviews" handle={{ title: 'Customer feedback' }} lazy={async () => ({ Component: (await import('@/features/reviews/ReviewWorkspaces')).ProviderReviews })} />
             <Route path="bookings" handle={{ title: 'Provider appointments' }} lazy={async () => ({ Component: (await import('@/features/provider/ProviderAppointmentsPage')).default })} />
             <Route path="bookings/:bookingId" handle={{ title: 'Appointment details' }} lazy={async () => ({ Component: (await import('@/features/provider/ProviderAppointmentsPage')).ProviderAppointmentPage })} />
           </Route>
@@ -114,6 +120,8 @@ export const router = createBrowserRouter(
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" handle={{ title: 'Administrator overview' }} lazy={async () => ({ Component: (await import('@/features/admin/AdminReportingPages')).AdminDashboardPage })} />
             <Route path="analytics" handle={{ title: 'Platform analytics' }} lazy={async () => ({ Component: (await import('@/features/admin/AdminReportingPages')).AdminAnalyticsPage })} />
+            <Route path="reviews" handle={{ title: 'Review moderation' }} lazy={async () => ({ Component: (await import('@/features/reviews/ReviewWorkspaces')).AdminReviews })} />
+            <Route path="reviews/:reviewId" handle={{ title: 'Review moderation details' }} lazy={async () => ({ Component: (await import('@/features/reviews/ReviewWorkspaces')).AdminReviewDetail })} />
             <Route path="account" handle={{ title: 'My account' }} lazy={async () => ({ Component: (await import('@/features/admin/AdminReportingPages')).AdminAccountPage })} />
             <Route path="categories" handle={{ title: 'Categories' }} lazy={async () => ({ Component: (await import('@/features/admin/AdminCategoriesPage')).default })} />
             {administratorDirectories.map(([resource, title]) => (

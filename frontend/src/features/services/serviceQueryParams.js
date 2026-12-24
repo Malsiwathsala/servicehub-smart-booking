@@ -6,6 +6,7 @@ export function isResourceId(value) {
 }
 
 const pricePattern = /^\d{1,10}(?:\.\d{1,2})?$/
+const ratingPattern = /^(?:[1-4](?:\.\d{1,2})?|5(?:\.0{1,2})?)$/
 const currencies = Intl.supportedValuesOf?.('currency')
 export const sortOptions = [
   { value: 'createdAt:desc', label: 'Newest first' },
@@ -14,6 +15,8 @@ export const sortOptions = [
   { value: 'price:desc', label: 'Price: high to low' },
   { value: 'name:asc', label: 'Name: A to Z' },
   { value: 'name:desc', label: 'Name: Z to A' },
+  { value: 'rating:desc', label: 'Highest rated' },
+  { value: 'reviewCount:desc', label: 'Most reviewed' },
 ]
 
 function validCurrency(value) {
@@ -33,6 +36,7 @@ export function validateFilters(values) {
     errors.maxPrice = 'Maximum price must be at least the minimum price.'
   }
   if (values.currency && !validCurrency(values.currency.toUpperCase())) errors.currency = 'Enter a valid three-letter currency code.'
+  if (values.minRating && !ratingPattern.test(values.minRating)) errors.minRating = 'Enter a rating from 1 to 5 with up to two decimals.'
   return errors
 }
 
@@ -55,7 +59,8 @@ export function parseServiceQuery(params) {
     minPrice: read('minPrice', value => pricePattern.test(value)),
     maxPrice: read('maxPrice', value => pricePattern.test(value)),
     currency: read('currency', value => validCurrency(value.toUpperCase())).toUpperCase(),
-    sort: read('sort', value => ['createdAt', 'price', 'name'].includes(value), 'createdAt'),
+    minRating: read('minRating', value => ratingPattern.test(value)),
+    sort: read('sort', value => ['createdAt', 'price', 'name', 'rating', 'reviewCount'].includes(value), 'createdAt'),
     direction: read('direction', value => ['asc', 'desc'].includes(value), 'desc'),
     page: Number(read('page', value => /^\d+$/.test(value) && Number(value) <= MAX_PAGE, '0')),
   }
@@ -69,7 +74,7 @@ export function parseServiceQuery(params) {
 
 export function serviceSearchParams(query) {
   const params = new URLSearchParams()
-  for (const key of ['q', 'categoryId', 'providerId', 'location', 'minPrice', 'maxPrice', 'currency']) {
+  for (const key of ['q', 'categoryId', 'providerId', 'location', 'minPrice', 'maxPrice', 'currency', 'minRating']) {
     if (query[key]) params.set(key, query[key])
   }
   if (query.sort !== 'createdAt' || query.direction !== 'desc') {

@@ -155,6 +155,7 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 6.1 adds the customer dashboard, including appointment details, cancellation and rescheduling. See [customer dashboard](docs/customer-dashboard.md).
 - Phase 6.2 adds the provider dashboard, including business profile, service, availability and appointment management. See [provider dashboard](docs/provider-dashboard.md).
 - Phase 7 adds administrator account controls, provider restrictions, category management, monitoring, analytics and administrative auditing. See [administrator dashboard](docs/admin-dashboard.md).
+- Phase 8 adds verified customer reviews, public rating summaries and discovery filters, provider feedback, and administrator moderation. See [ratings and reviews](docs/ratings-and-reviews.md).
 
 ### Verify builds
 

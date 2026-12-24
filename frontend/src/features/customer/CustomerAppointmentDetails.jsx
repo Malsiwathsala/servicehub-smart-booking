@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarClock, CalendarX } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { Alert, Button, Dialog, ErrorState, Spinner, Textarea } from '@/components/ui'
 import { useAuth } from '@/features/auth/AuthContext'
+import { BookingReviewEntry } from '@/features/reviews/CustomerReviews'
 import AppointmentAvailability from '@/features/availability/AppointmentAvailability'
 import { dateInTimeZone } from '@/features/availability/appointmentDateUtils'
 import { getAvailability } from '@/features/availability/availabilityApi'
@@ -203,6 +204,8 @@ function ManagedAppointment({ detail, ownerId, reload }) {
         {!needsRead && <Button variant="ghost" onClick={reload}>Refresh details</Button>}
       </section>
       {calendarOpen && eligible && <ReplacementCalendar booking={booking} onChoose={chooseReplacement} onClose={closeCalendar} />}
+      {booking.status === 'COMPLETED' ? <BookingReviewEntry bookingId={booking.id} userId={ownerId} />
+        : <p className="type-secondary">Reviews become available after an appointment is completed.</p>}
       <section aria-labelledby="booking-history" className="space-y-3 rounded-panel border border-line bg-surface p-5">
         <h2 id="booking-history" className="type-section">Booking history</h2>
         {events.length ? <ol className="divide-y divide-line">{events.map(event => <li className="space-y-1 py-3" key={event.id}>

@@ -25,11 +25,12 @@ React Router search parameters are the source of truth for committed search, fil
 | minPrice / maxPrice | Inclusive decimal bounds, 0 to 9999999999.99, up to two fractional digits |
 | currency | Optional three-letter ISO 4217 code recognized by the browser; the backend validates the final value |
 | providerId | Optional UUID for scoped browse links; the active indicator can remove it |
-| sort | createdAt, price or name |
+| minRating | Minimum published average from 1 to 5, with up to two decimals |
+| sort | createdAt, price, name, rating or reviewCount |
 | direction | asc or desc |
 | page | Zero-based page index; omitted for the first page |
 
-Sorting offers newest/oldest, low/high price and ascending/descending name. Default is createdAt descending. The server compares monetary amounts without conversion; selecting a currency restricts results to that currency. The frontend does not sort or filter only the current page. No public provider directory exists, so providerId is supported as a URL scope without a provider-picker control. Ratings, availability, images and bookings are outside this milestone.
+Sorting offers newest or oldest, low or high price, ascending or descending name, highest rating and most reviews. The default is newest first. The server compares listed monetary amounts without conversion. A currency filter restricts results to that currency. Public discovery sorts and filters the full result set before pagination. Provider ID is available as a URL scope. Unrated services are placed last for rating and review-count sorts and excluded by a minimum rating filter. See [ratings and reviews](ratings-and-reviews.md).
 
 Invalid URL values are ignored with an informational warning. Known-format but unavailable category UUIDs show an unavailable selection and the backend's empty results. Filter submissions validate price bounds, currency and location before navigation.
 

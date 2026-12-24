@@ -41,5 +41,6 @@ final class CatalogDtos {
 
     record PublicService(UUID id, UUID providerId, String providerName, UUID categoryId, String categoryName,
             String categorySlug, String name, String description, BigDecimal price, String currency,
-            int durationMinutes, DeliveryMode deliveryMode, String serviceLocation, Instant createdAt) {}
+            int durationMinutes, DeliveryMode deliveryMode, String serviceLocation, Instant createdAt,
+            BigDecimal averageRating, long reviewCount) {}
 }

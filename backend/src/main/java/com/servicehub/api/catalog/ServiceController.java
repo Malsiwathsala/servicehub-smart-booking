@@ -31,9 +31,10 @@ class ServiceController {
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) String location,
             @RequestParam(required = false) String currency,
+            @RequestParam(required = false) BigDecimal minRating,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "createdAt") String sort, @RequestParam(defaultValue = "desc") String direction) {
-        return discovery.browse(new ServiceDiscovery.Filters(q, categoryId, providerId, minPrice, maxPrice, location, currency),
+        return discovery.browse(new ServiceDiscovery.Filters(q, categoryId, providerId, minPrice, maxPrice, location, currency, minRating),
                 page, size, sort, direction);
     }
 

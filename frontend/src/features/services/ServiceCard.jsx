@@ -1,5 +1,6 @@
 import { ArrowRight, Clock3, MapPin } from 'lucide-react'
 import { Link } from 'react-router'
+import { StarRating } from '@/features/reviews/ReviewComponents'
 import { formatPrice, formatDuration, serviceCategoryIcon, serviceLocation } from './servicePresentation'
 
 export default function ServiceCard({ service }) {
@@ -21,6 +22,7 @@ export default function ServiceCard({ service }) {
           {service.providerName && <p className="type-secondary mt-1 break-words">{service.providerName}</p>}
         </div>
         {service.description && <p className="line-clamp-3 break-words text-sm leading-6 text-muted">{service.description}</p>}
+        <StarRating averageRating={service.averageRating} reviewCount={service.reviewCount} />
         <div className="mt-auto space-y-2 text-sm text-muted">
           {duration && <p className="flex items-center gap-2"><Clock3 className="h-4 w-4 shrink-0" aria-hidden="true" />{duration}</p>}
           {location && <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">{location}</span></p>}

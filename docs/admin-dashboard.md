@@ -12,6 +12,7 @@ The administrator workspace uses lazy React Router routes, the shared responsive
 | Appointments and history | `/admin/bookings`, `/admin/bookings/:id` | `GET /api/admin/bookings/monitor`, `GET /api/admin/bookings/{id}` |
 | Analytics | `/admin/analytics` | `GET /api/admin/analytics` |
 | Account | `/admin/account` | Existing authenticated profile |
+| Review moderation | `/admin/reviews`, `/admin/reviews/:reviewId` | `GET /api/admin/reviews`, `GET /api/admin/reviews/{id}`, `PATCH /api/admin/reviews/{id}/moderation` |
 
 The existing `GET /api/admin/bookings` list retains its filtering, paging and response shape. Private customer address, notes and reasons are redacted. The monitoring list and detail use smaller response models. The detail includes a historical service snapshot, current provider zone with UTC fallback, and the latest 100 lifecycle events. Administrators can navigate between related records. Appointment changes remain with the owners and existing booking engine.
 

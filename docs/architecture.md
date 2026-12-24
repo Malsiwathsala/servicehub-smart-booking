@@ -35,7 +35,7 @@ All modules live under `com.servicehub.api`:
 
 ## Frontend architecture and routing
 
-Phase 5.12 verifies the frontend against the existing API and the dedicated PostgreSQL 17 test database. Phase 6.1 adds the customer overview, appointment management and read-only account information. Provider and administrator management screens remain protected placeholders. See [customer dashboard](customer-dashboard.md) and [testing and quality assurance](frontend-testing-and-quality-assurance.md).
+Phase 5.12 verifies the frontend against the existing API and the dedicated PostgreSQL 17 test database. Phase 6.1 implements customer appointment management. Phase 6.2 implements provider onboarding, business and service management, availability and appointment lifecycle actions. Administrator management screens remain protected placeholders. See [customer dashboard](customer-dashboard.md), [provider dashboard](provider-dashboard.md) and [testing and quality assurance](frontend-testing-and-quality-assurance.md).
 
 Milestone 5.1 establishes the Serviva frontend application shell, using React Router's browser router and nested outlets. The app entry point renders the router once, while feature pages define their own presentation. The route tree includes an application-level error element for rendering failures, an explicit 403 page and a catch-all 404 page.
 
@@ -55,7 +55,7 @@ Use `@/` (Vite alias for `src/`) for imports across directories and relative imp
 | --- | --- |
 | Public | `/`, `/services`, `/services/:serviceId`, `/providers/:providerId`, `/login`, `/register` |
 | Customer | `/customer/dashboard`, `/customer/bookings`, `/customer/bookings/:bookingId`, `/customer/account`, `/customer/booking/review`, `/customer/booking/result/:bookingId` |
-| Provider | `/provider/dashboard`, `/provider/profile`, `/provider/services`, `/provider/availability`, `/provider/bookings` |
+| Provider | `/provider/dashboard`, `/provider/profile`, `/provider/services`, `/provider/services/new`, `/provider/services/:serviceId`, `/provider/availability`, `/provider/bookings`, `/provider/bookings/:bookingId` |
 | Administrator | `/admin/dashboard`, `/admin/categories`, `/admin/bookings` |
 | System | `/403`, catch-all 404 |
 

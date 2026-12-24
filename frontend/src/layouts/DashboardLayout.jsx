@@ -31,8 +31,8 @@ export default function DashboardLayout({ title, links, preview = true }) {
         <aside className="mb-8 border-b border-line pb-5 md:mb-0 md:border-b-0 md:border-r md:pb-0 md:pr-5">
           <p className="type-label mb-3">{title} {preview ? 'preview' : 'workspace'}</p>
           <nav aria-label={title + ' navigation'} className="flex flex-wrap gap-1 md:flex-col">
-            {links.map(({ to, label }) => (
-              <NavigationLink key={to} to={to}>
+            {links.map(({ to, label, end }) => (
+              <NavigationLink key={to} to={to} end={end}>
                 {label}
               </NavigationLink>
             ))}

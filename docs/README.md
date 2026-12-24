@@ -16,3 +16,4 @@
 - [Frontend quality and accessibility](frontend-quality-and-accessibility.md) records the Phase 5.11 audit, fixes, measurements and remaining verification scope.
 - [Frontend testing and quality assurance](frontend-testing-and-quality-assurance.md) documents isolated test setup, regression results, dependency audit findings and Phase 6 readiness.
 - [Customer dashboard](customer-dashboard.md) documents the customer workspace, authorized appointment actions and lifecycle presentation.
+- [Provider dashboard](provider-dashboard.md) documents onboarding, catalog and availability management, booking actions and insight data sources.

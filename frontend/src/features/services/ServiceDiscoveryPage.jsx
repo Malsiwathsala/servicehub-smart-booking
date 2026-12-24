@@ -64,6 +64,7 @@ function ActiveFilters({ query, categories, onRemove }) {
     ['minPrice', query.minPrice && 'Min: ' + query.minPrice],
     ['maxPrice', query.maxPrice && 'Max: ' + query.maxPrice],
     ['currency', query.currency],
+    ['minRating', query.minRating && query.minRating + ' stars or higher'],
   ].filter(([, label]) => label)
   if (!entries.length) return null
   return (

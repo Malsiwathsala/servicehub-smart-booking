@@ -5,14 +5,14 @@ import { validateFilters } from './serviceQueryParams'
 export default function ServiceFilters({ query, resetVersion, categories, onApply, onClear }) {
   const [values, setValues] = useState({
     categoryId: query.categoryId, location: query.location, currency: query.currency,
-    minPrice: query.minPrice, maxPrice: query.maxPrice,
+    minPrice: query.minPrice, maxPrice: query.maxPrice, minRating: query.minRating,
   })
   const [errors, setErrors] = useState({})
-  const { categoryId, location, currency, minPrice, maxPrice } = query
+  const { categoryId, location, currency, minPrice, maxPrice, minRating } = query
   useEffect(() => {
-    setValues({ categoryId, location, currency, minPrice, maxPrice })
+    setValues({ categoryId, location, currency, minPrice, maxPrice, minRating })
     setErrors({})
-  }, [categoryId, location, currency, minPrice, maxPrice, resetVersion])
+  }, [categoryId, location, currency, minPrice, maxPrice, minRating, resetVersion])
   const items = categories.data || []
   const unknown = values.categoryId && !items.some(category => category.id === values.categoryId)
   function change(event) {
@@ -48,6 +48,7 @@ export default function ServiceFilters({ query, resetVersion, categories, onAppl
         {items.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
       </Select>
       <Input label="Location" name="location" placeholder="e.g. Colombo" maxLength={200} value={values.location} onChange={change} error={errors.location} />
+      <Input label="Minimum rating" name="minRating" placeholder="Any rating" inputMode="decimal" maxLength={4} value={values.minRating} onChange={change} error={errors.minRating} helperText="From 1 to 5 stars." />
       <div className="space-y-3 border-t border-line pt-4">
         <h3 className="type-card">Price range</h3>
         <Input label="Currency" name="currency" placeholder="Any currency" maxLength={3} value={values.currency} onChange={change} error={errors.currency} helperText="ISO code, e.g. LKR or USD." />

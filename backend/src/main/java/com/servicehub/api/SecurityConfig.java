@@ -82,7 +82,9 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/health", "/actuator/health", "/actuator/health/**",
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/api/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/categories", "/api/services", "/api/services/{id}",
-                                "/api/services/{id}/availability", "/api/providers/{id}").permitAll()
+                                "/api/services/{id}/availability", "/api/providers/{id}",
+                                "/api/services/{id}/reviews", "/api/services/{id}/ratings",
+                                "/api/providers/{id}/reviews", "/api/providers/{id}/ratings").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
                                 "/api/auth/refresh", "/api/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/me").hasAnyRole("CUSTOMER", "PROVIDER", "ADMIN")

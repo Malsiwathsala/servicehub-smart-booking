@@ -36,6 +36,8 @@ function setup({ path = '/services/' + serviceId, serviceResponse, profileRespon
       from: request.searchParams.get('from'), to: request.searchParams.get('to'),
       intervalMinutes: 15, durationMinutes: 90, slots: [],
     })
+    if (request.pathname.endsWith('/ratings')) return Response.json({ reviewCount: 0, averageRating: null })
+    if (request.pathname.endsWith('/reviews')) return response([], 0)
     if (request.pathname === '/api/services') return listingResponse ? listingResponse(request, options) : response([service], 8)
     if (request.pathname.startsWith('/api/services/')) {
       return serviceResponse ? serviceResponse(request, options) : Response.json(service)
@@ -87,7 +89,8 @@ describe('service details', () => {
     expect(await screen.findByRole('heading', { name: 'Appointment availability' })).toBeTruthy()
     expect(await screen.findByText('No available times')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Book appointment' })).toBeNull()
-    expect(fetchImpl).toHaveBeenCalledTimes(3)
+    expect(await screen.findByText('No reviews yet')).toBeTruthy()
+    expect(fetchImpl).toHaveBeenCalledTimes(5)
     expect(requests.every(({ options }) => options.method === 'GET' && options.credentials === 'omit' && !options.headers.has('Authorization'))).toBe(true)
   })
 

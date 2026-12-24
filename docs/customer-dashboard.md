@@ -9,9 +9,12 @@ The customer workspace uses the existing React Router layout, CUSTOMER role guar
 | `/customer/bookings` | All appointments, upcoming appointments and past schedules, with status, date and sort controls |
 | `/customer/bookings/:bookingId` | Private appointment details, lifecycle events and eligible actions |
 | `/customer/account` | Read-only verified display name, email, role and registration date when provided |
+| `/customer/reviews`, `/customer/reviews/:reviewId` | Review history, status filtering, editing, withdrawal and related appointment links |
 | `/customer/booking/review`, `/customer/booking/result/:bookingId` | Existing appointment creation and result routes |
 
 ## Data and presentation
+
+Completed appointments load review eligibility from the backend. A review can be submitted once, and editing keeps its current moderation state. Withdrawal is permanent. See [ratings and reviews](ratings-and-reviews.md).
 
 The overview requests `GET /api/customer/bookings` with `size=1` for upcoming, pending, confirmed and completed totals and uses each response's `totalItems`. The next appointment comes from the first upcoming row sorted by `startsAt` ascending. Recent activity is the four most recently updated appointments. Status totals cover all appointments in that status. Upcoming follows the server's definition of future pending or confirmed schedules.
 

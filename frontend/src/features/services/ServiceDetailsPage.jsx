@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router'
 import { Alert, Button, ErrorState, Skeleton } from '@/components/ui'
 import { useAuth } from '@/features/auth/AuthContext'
+import PublicReviews from '@/features/reviews/PublicReviews'
 import { startBookingDraft } from '@/features/bookings/bookingFlowStore'
 import AppointmentAvailability from '@/features/availability/AppointmentAvailability'
 import CatalogBreadcrumbs from './CatalogBreadcrumbs'
@@ -110,6 +111,7 @@ export default function ServiceDetailsPage() {
       </div>
             {bookingError && <Alert variant="error">{bookingError === 'unresolved' ? <>A previous appointment request needs recovery. <Link to="/customer/booking/review" className="font-semibold underline">Recover request</Link>.</> : 'Unable to save the appointment selection. Refresh your availability or allow temporary browser storage.'}</Alert>}
       <AppointmentAvailability key={service.id + ':' + service.providerId} service={service} requestedDate={params.get('date')} onContinue={auth.status === 'initializing' ? undefined : continueBooking} bookingRole={auth.role} />
+      <PublicReviews key={service.id} resource="services" id={service.id} />
       <Link to="/services" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to services</Link>
     </section>
   )

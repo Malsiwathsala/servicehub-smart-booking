@@ -18,3 +18,4 @@
 - [Customer dashboard](customer-dashboard.md) documents the customer workspace, authorized appointment actions and lifecycle presentation.
 - [Provider dashboard](provider-dashboard.md) documents onboarding, catalog and availability management, booking actions and insight data sources.
 - [Administrator dashboard](admin-dashboard.md) documents account access, provider visibility, category management, monitoring, analytics and audit.
+- [Ratings and reviews](ratings-and-reviews.md) documents eligibility, public rating calculations, review workflows and moderation.

@@ -28,6 +28,13 @@ final class CatalogPagination {
         return PageRequest.of(page, size, Sort.by(primary, new Sort.Order(order, "id")));
     }
 
+    static PageRequest discovery(int page, int size, String sort, String direction) {
+        if (!List.of("rating", "reviewCount").contains(sort)) return services(page, size, sort, direction);
+        validate(page, size);
+        if (!List.of("asc", "desc").contains(direction)) throw invalid("Direction must be asc or desc.");
+        return PageRequest.of(page, size);
+    }
+
     private static void validate(int page, int size) {
         if (page < 0 || size < 1 || size > 100 || (long) page * size > Integer.MAX_VALUE) {
             throw invalid("Page must be nonnegative and size must be between 1 and 100.");

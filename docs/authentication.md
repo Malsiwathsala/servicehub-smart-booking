@@ -78,7 +78,7 @@ WHERE user_id = :'account_id'::uuid AND revoked_at IS NULL;
 COMMIT;
 ```
 
-Confirm that exactly one active account was updated. The administrator must sign in again. Use the same lock-and-revoke transaction pattern for role changes and account disablement. No public role-changing API or automatic admin seed exists.
+Confirm that exactly one active account was updated. The administrator must sign in again. Role changes and administrator account changes remain operator actions. The administrator workspace can enable or disable CUSTOMER and PROVIDER accounts. Disablement revokes active refresh families in the same transaction as the status change and audit record. JWT and refresh validation check the current account and session family. Re-enabling an account requires a fresh login. See [administrator dashboard](admin-dashboard.md#account-and-visibility-policies).
 
 ## Persistence and token security
 

@@ -62,7 +62,7 @@ public class ProviderProfiles {
         return jdbc.query("""
                 SELECT p.id,p.business_name,p.description,p.public_email,p.public_phone,p.city,p.service_location
                 FROM provider_profiles p JOIN users u ON u.id=p.user_id
-                WHERE p.id=? AND p.status='ACTIVE' AND u.status='ACTIVE' AND u.role='PROVIDER'
+                WHERE p.id=? AND p.status='ACTIVE' AND NOT p.admin_restricted AND u.status='ACTIVE' AND u.role='PROVIDER'
                 """, (rs, row) -> new ProviderDtos.PublicProfile(rs.getObject("id", UUID.class),
                 rs.getString("business_name"), rs.getString("description"), rs.getString("public_email"),
                 rs.getString("public_phone"), rs.getString("city"), rs.getString("service_location")), id)

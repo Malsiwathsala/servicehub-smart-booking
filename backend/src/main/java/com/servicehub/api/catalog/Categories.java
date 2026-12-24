@@ -1,9 +1,11 @@
 package com.servicehub.api.catalog;
 
+import com.servicehub.api.admin.AdminAudit;
 import com.servicehub.api.common.error.ApiException;
 import com.servicehub.api.common.pagination.PageResponse;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -16,10 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 class Categories {
     private final ServiceCategoryRepository categories;
     private final Clock clock;
+    private final AdminAudit audit;
 
-    Categories(ServiceCategoryRepository categories, Clock clock) {
+    Categories(ServiceCategoryRepository categories, Clock clock, AdminAudit audit) {
         this.categories = categories;
         this.clock = clock;
+        this.audit = audit;
     }
 
     PageResponse<CatalogDtos.PublicCategory> active(int page, int size) {
@@ -27,31 +31,51 @@ class Categories {
                 .map(ServiceCategory::publicView));
     }
 
-    PageResponse<CatalogDtos.AdminCategory> all(int page, int size) {
-        return PageResponse.from(categories.findAll(CatalogPagination.categories(page, size)).map(ServiceCategory::adminView));
+    PageResponse<CatalogDtos.AdminCategory> all(int page, int size, String q, Boolean active) {
+        if (q != null && q.length() > 100) throw CatalogPagination.invalid("Search must be at most 100 characters.");
+        var pageable = CatalogPagination.categories(page, size);
+        var matches = q == null && active == null ? categories.findAll(pageable)
+                : categories.search(q == null ? "" : q.strip().toLowerCase(Locale.ROOT), active, pageable);
+        return PageResponse.from(matches.map(ServiceCategory::adminView));
     }
 
     @Transactional
-    public CatalogDtos.AdminCategory create(CatalogDtos.CategoryRequest request) {
+    public CatalogDtos.AdminCategory create(UUID actor, CatalogDtos.CategoryRequest request) {
         Instant now = clock.instant();
         ServiceCategory category = new ServiceCategory();
         category.id = UUID.randomUUID();
         category.active = true;
         category.createdAt = now;
-        return save(category, request);
+        var saved = save(category, request);
+        audit.record(actor, "CREATE", "CATEGORY", saved.id(), null, "ACTIVE", null);
+        return saved;
     }
 
     @Transactional
-    public CatalogDtos.AdminCategory update(UUID id, CatalogDtos.CategoryRequest request) {
-        return save(find(id), request);
+    public CatalogDtos.AdminCategory update(UUID actor, UUID id, CatalogDtos.CategoryRequest request) {
+        var saved = save(find(id), request);
+        audit.record(actor, "UPDATE", "CATEGORY", id, null, null, null);
+        return saved;
     }
 
     @Transactional
-    public CatalogDtos.AdminCategory status(UUID id, boolean active) {
+    public CatalogDtos.AdminCategory status(UUID actor, UUID id, boolean active) {
         ServiceCategory category = find(id);
+        if (category.active == active) return category.adminView();
+        String previous = category.active ? "ACTIVE" : "INACTIVE";
         category.active = active;
         category.updatedAt = clock.instant();
-        return categories.saveAndFlush(category).adminView();
+        var saved = categories.saveAndFlush(category).adminView();
+        audit.record(actor, "CHANGE_STATUS", "CATEGORY", id, previous, active ? "ACTIVE" : "INACTIVE", null);
+        return saved;
+    }
+
+    CatalogDtos.AdminCategory detail(UUID id) {
+        return categories.findById(id).map(ServiceCategory::adminView).orElseThrow(Categories::missing);
+    }
+
+    CatalogDtos.AdminCategory bySlug(String slug) {
+        return categories.findBySlug(slug).map(ServiceCategory::adminView).orElseThrow(Categories::missing);
     }
 
     void requireActive(UUID id) {
@@ -75,7 +99,10 @@ class Categories {
     }
 
     private ServiceCategory find(UUID id) {
-        return categories.lockById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,
-                "CATEGORY_NOT_FOUND", "Category not found", "The category was not found."));
+        return categories.lockById(id).orElseThrow(Categories::missing);
+    }
+
+    private static ApiException missing() {
+        return new ApiException(HttpStatus.NOT_FOUND, "CATEGORY_NOT_FOUND", "Category not found", "The category was not found.");
     }
 }

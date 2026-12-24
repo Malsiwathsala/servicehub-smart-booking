@@ -20,7 +20,7 @@ public class BookableServices {
             SELECT s.id,s.provider_id,s.name,s.price,s.currency,s.duration_minutes,s.delivery_mode,s.service_location
             FROM services s JOIN provider_profiles p ON p.id=s.provider_id
             JOIN users u ON u.id=p.user_id JOIN service_categories c ON c.id=s.category_id
-            WHERE s.id=? AND s.status='ACTIVE' AND p.status='ACTIVE' AND c.active
+            WHERE s.id=? AND s.status='ACTIVE' AND p.status='ACTIVE' AND NOT p.admin_restricted AND c.active
               AND u.status='ACTIVE' AND u.role='PROVIDER'
             """;
     private final JdbcTemplate jdbc;

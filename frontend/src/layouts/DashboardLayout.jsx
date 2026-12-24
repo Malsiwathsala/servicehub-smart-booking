@@ -6,7 +6,7 @@ import NavigationLink from '@/components/NavigationLink'
 import { Container } from '@/components/ui'
 import AccountLinks from '@/features/auth/AccountLinks'
 
-export default function DashboardLayout({ title, links }) {
+export default function DashboardLayout({ title, links, preview = true }) {
   const { pathname } = useLocation()
   const previousPath = useRef(pathname)
   const mainRef = useRef(null)
@@ -29,7 +29,7 @@ export default function DashboardLayout({ title, links }) {
       </header>
       <Container className="py-8 md:grid md:grid-cols-[14rem_minmax(0,1fr)] md:gap-8">
         <aside className="mb-8 border-b border-line pb-5 md:mb-0 md:border-b-0 md:border-r md:pb-0 md:pr-5">
-          <p className="type-label mb-3">{title} preview</p>
+          <p className="type-label mb-3">{title} {preview ? 'preview' : 'workspace'}</p>
           <nav aria-label={title + ' navigation'} className="flex flex-wrap gap-1 md:flex-col">
             {links.map(({ to, label }) => (
               <NavigationLink key={to} to={to}>

@@ -5,10 +5,7 @@ import DashboardLayout from '@/layouts/DashboardLayout'
 import HomePage from '@/pages/HomePage'
 import { ForbiddenPage, NotFoundPage, RouteErrorPage } from '@/pages/SystemPages'
 import { LoginPage, RegisterPage } from '@/features/auth/AuthPages'
-import CustomerDashboardPage from '@/features/customer/CustomerDashboardPage'
 import {
-  CustomerBookingsPage,
-  CustomerBookingDetailsPage,
   ProviderBookingsPage,
   AdminBookingsPage,
 } from '@/features/bookings/BookingPages'
@@ -23,8 +20,10 @@ import Spinner from '@/components/ui/Spinner'
 import RequireRole from './RequireRole'
 
 const customerLinks = [
-  { to: 'dashboard', label: 'Dashboard' },
-  { to: 'bookings', label: 'Bookings' },
+  { to: 'dashboard', label: 'Overview' },
+  { to: 'bookings', label: 'My appointments' },
+  { to: 'account', label: 'My account' },
+  { to: '/services', label: 'Browse services' },
 ]
 
 const providerLinks = [
@@ -76,11 +75,12 @@ export const router = createBrowserRouter(
         <Route path="*" handle={{ title: 'Page not found' }} element={<NotFoundPage />} />
       </Route>
       <Route element={<RequireRole role="CUSTOMER" />}>
-        <Route path="customer" element={<DashboardLayout title="Customer" links={customerLinks} />}>
+        <Route path="customer" element={<DashboardLayout title="Customer" links={customerLinks} preview={false} />}>
           <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" handle={{ title: 'Dashboard' }} element={<CustomerDashboardPage />} />
-          <Route path="bookings" handle={{ title: 'Bookings' }} element={<CustomerBookingsPage />} />
-          <Route path="bookings/:bookingId" handle={{ title: 'Booking details' }} element={<CustomerBookingDetailsPage />} />
+          <Route path="dashboard" handle={{ title: 'Customer dashboard' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerDashboardPage')).default })} />
+          <Route path="bookings" handle={{ title: 'My appointments' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAppointmentsPage')).default })} />
+          <Route path="bookings/:bookingId" handle={{ title: 'Booking details' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAppointmentDetails')).default })} />
+          <Route path="account" handle={{ title: 'My account' }} lazy={async () => ({ Component: (await import('@/features/customer/CustomerAccountPage')).default })} />
         </Route>
       </Route>
       <Route element={<RequireRole role="PROVIDER" />}>

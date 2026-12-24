@@ -5,7 +5,7 @@ import { loadServiceDetails } from '@/features/services/servicesApi'
 import { getAvailability } from '@/features/availability/availabilityApi'
 import { serviceSnapshot } from './bookingFlowStore'
 
-const statuses = ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'REJECTED']
+export const statuses = ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'REJECTED']
 
 export function sameTerms(first, second) {
   return JSON.stringify(first) === JSON.stringify(second)
@@ -37,7 +37,7 @@ export function buildBookingPayload(selection, snapshot, address, notes) {
   return { payload, errors }
 }
 
-function validatedBooking(data, ownerId, bookingId) {
+export function validatedBooking(data, ownerId, bookingId) {
   const booking = data?.booking
   if (!booking || !isResourceId(booking.id) || booking.customerId !== ownerId ||
       (bookingId && booking.id !== bookingId) ||

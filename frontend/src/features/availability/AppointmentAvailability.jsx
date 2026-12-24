@@ -23,7 +23,7 @@ function SlotLoading() {
   )
 }
 
-function AppointmentSelectionSummary({ service, selection, onContinue, bookingRole }) {
+function AppointmentSelectionSummary({ service, selection, onContinue, bookingRole, replacement }) {
   if (!selection) return null
   const price = formatPrice(service.price, service.currency)
   return (
@@ -41,15 +41,15 @@ function AppointmentSelectionSummary({ service, selection, onContinue, bookingRo
         <div className="min-w-0"><dt className="text-muted">Scheduling timezone</dt><dd className="break-words font-semibold">{selection.timeZone}</dd></div>
         {price && <div><dt className="text-muted">Service price</dt><dd className="break-words font-semibold">{price}</dd></div>}
       </dl>
-      <p role="status" className="text-sm leading-6 text-secondary">Selecting a time does not create a booking or reserve capacity. Availability will be checked again when a booking is submitted.</p>
+      <p role="status" className="text-sm leading-6 text-secondary">{replacement ? 'Selecting a time leaves your current appointment unchanged. Availability is checked again when you confirm the change.' : 'Selecting a time does not create a booking or reserve capacity. Availability will be checked again when a booking is submitted.'}</p>
       {onContinue && (bookingRole && bookingRole !== 'CUSTOMER'
         ? <Alert variant="info">Only customer accounts can request appointments. Sign in with a customer account to continue.</Alert>
-        : <Button onClick={() => onContinue(selection)} size="lg">Continue to review</Button>)}
+        : <Button onClick={() => onContinue(selection)} size="lg">{replacement ? 'Review replacement time' : 'Continue to review'}</Button>)}
     </section>
   )
 }
 
-function AvailabilitySelector({ service, initial, onContinue, bookingRole }) {
+function AvailabilitySelector({ service, initial, onContinue, bookingRole, replacement }) {
   const availability = useAppointmentAvailability(service, initial)
   const { date, month, today, timeZone, slots, status, error, selection, notice } = availability
   const [focusedSlot, setFocusedSlot] = useState(null)
@@ -98,12 +98,12 @@ function AvailabilitySelector({ service, initial, onContinue, bookingRole }) {
             </>)}
         </div>
       </div>
-      <AppointmentSelectionSummary service={service} selection={selection} onContinue={onContinue} bookingRole={bookingRole} />
+      <AppointmentSelectionSummary service={service} selection={selection} onContinue={onContinue} bookingRole={bookingRole} replacement={replacement} />
     </>
   )
 }
 
-export default function AppointmentAvailability({ service, requestedDate, onContinue, bookingRole }) {
+export default function AppointmentAvailability({ service, requestedDate, onContinue, bookingRole, replacement = false }) {
   const initial = useDiscoveryResource(JSON.stringify([service.id, requestedDate || null]), loadPageAvailability)
   useEffect(() => {
     if (requestedDate && window.location.hash === '#appointment-availability') {
@@ -120,7 +120,7 @@ export default function AppointmentAvailability({ service, requestedDate, onCont
       </div>
       {initial.status === 'loading' && <SlotLoading />}
       {initial.status === 'error' && <AvailabilityError error={initial.error} retry={initial.retry} />}
-      {initial.status === 'success' && <AvailabilitySelector key={JSON.stringify([service.id, requestedDate])} service={service} initial={initial.data} onContinue={onContinue} bookingRole={bookingRole} />}
+      {initial.status === 'success' && <AvailabilitySelector key={JSON.stringify([service.id, requestedDate])} service={service} initial={initial.data} onContinue={onContinue} bookingRole={bookingRole} replacement={replacement} />}
     </section>
   )
 }

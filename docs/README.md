@@ -14,3 +14,4 @@
 - [Appointment availability](appointment-availability.md) documents the read-only calendar, timezone handling, slot selection and refresh.
 - [Appointment booking flow](appointment-booking-flow.md) documents customer review, booking submission, recovery and owner-scoped results.
 - [Frontend quality and accessibility](frontend-quality-and-accessibility.md) records the Phase 5.11 audit, fixes, measurements and remaining verification scope.
+- [Frontend testing and quality assurance](frontend-testing-and-quality-assurance.md) documents isolated test setup, regression results, dependency audit findings and Phase 6 readiness.

@@ -35,6 +35,8 @@ All modules live under `com.servicehub.api`:
 
 ## Frontend architecture and routing
 
+Phase 5.12 verifies the frontend against the existing API and the dedicated PostgreSQL 17 test database. The customer appointment submission and result flow is implemented. Workspace management screens remain protected placeholders. See [testing and quality assurance](frontend-testing-and-quality-assurance.md) for the verification scope and reproducible commands.
+
 Milestone 5.1 establishes the Serviva frontend application shell, using React Router's browser router and nested outlets. The app entry point renders the router once, while feature pages define their own presentation. The route tree includes an application-level error element for rendering failures, an explicit 403 page and a catch-all 404 page.
 
 | Directory | Responsibility |

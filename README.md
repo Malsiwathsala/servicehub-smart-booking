@@ -111,7 +111,7 @@ The Serviva light-theme design system uses semantic Tailwind tokens, locally bun
 
 Public routes share a sticky responsive header and footer, with guest login and registration links and a keyboard-accessible mobile navigation disclosure. Short pages keep the footer at the bottom of the viewport. Dashboard layouts retain their existing preview structure.
 
-The Serviva home page now includes a hero search, the seven seeded service categories, an explanation of the booking journey and a provider registration call to action. It uses static category presentation and navigates through URL parameters; live discovery is connected and booking screens remain future milestones. See [landing page architecture and assets](docs/landing-page.md) for the query contracts and image provenance.
+The Serviva home page includes a hero search, the seven seeded service categories, an explanation of the booking journey and a provider registration call to action. URL parameters connect the home page to live discovery. Customers can select an appointment, review it, submit it and view its result. See [landing page architecture and assets](docs/landing-page.md) for query contracts and image provenance.
 
 The frontend API base URL defaults to `/api`. Set `VITE_API_BASE_URL` in `frontend/.env.local` only if a different public API base URL is required. See [frontend/.env.example](frontend/.env.example). Vite exposes this value to the browser, so never put credentials or signing secrets in `VITE_` variables. Keep `/api` for same-origin deployments and the existing development proxy.
 
@@ -151,7 +151,8 @@ Providers configure weekly working periods, time zones and unavailability. Custo
 - Phase 5.9 public appointment availability calendar, provider-timezone slot selection and refresh implemented.
 - Phase 5.10 customer appointment review, authorized booking submission, idempotent recovery and owner-scoped booking result implemented.
 - Phase 5.11 responsive and accessibility improvements, route-level code splitting and browser quality audit. See [frontend quality and accessibility](docs/frontend-quality-and-accessibility.md).
-- Customer, provider and administrator management and booking screens remain future work.
+- Phase 5.12 covers frontend and backend regression verification, integrated booking and security checks, and targeted development dependency patches. See [testing and quality assurance](docs/frontend-testing-and-quality-assurance.md).
+- Customer, provider and administrator dashboard workflows remain future work.
 
 ### Verify builds
 

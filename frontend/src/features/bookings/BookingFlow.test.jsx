@@ -247,6 +247,32 @@ describe('review and booking submission', () => {
 })
 
 describe('idempotent recovery', () => {
+  it('keeps the original request recoverable when a committed response has the wrong booking identity', async () => {
+    const app = setup({ post: async ({ commit }) => {
+      const { booking } = await commit().json()
+      return Response.json({ booking: { ...booking, customerId: other.id }, events: [] }, { status: 201 })
+    } })
+    await app.loginAs()
+    app.draft()
+    app.mount(reviewPath)
+    fireEvent.click(await reviewButton())
+
+    expect(await screen.findByText('Booking outcome unverified')).toBeTruthy()
+    expect(screen.queryByText(bookingId)).toBeNull()
+    expect(app.records.size).toBe(1)
+    const original = app.postRequests()[0]
+    const key = original.config.headers.get('Idempotency-Key')
+    expect(readBookingFlow()).toMatchObject({ kind: 'attempt', key, ownerId: customer.id })
+
+    app.setPost(undefined)
+    fireEvent.click(await retryButton())
+    expect(await screen.findByText(bookingId)).toBeTruthy()
+    const retry = app.postRequests()[1]
+    expect(retry.config.headers.get('Idempotency-Key')).toBe(key)
+    expect(retry.body).toEqual(original.body)
+    expect(app.records.size).toBe(1)
+  })
+
   it('reuses a committed-but-lost response key and payload after reload, without storing private fields', async () => {
     let attempts = 0
     const app = setup({ service: { deliveryMode: 'ON_SITE' }, post: ({ commit }) => {

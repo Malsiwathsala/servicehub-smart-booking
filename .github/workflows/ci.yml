@@ -1,0 +1,161 @@
+name: Serviva CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend Verify (Java 21 + PostgreSQL 17)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      AI_ENABLED: 'false'
+      TEST_DB_PORT: '5433'
+      TEST_DB_USERNAME: servicehub_test
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21 (Eclipse Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Install native PostgreSQL 17
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ca-certificates curl gnupg lsb-release
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-17 postgresql-client-17
+
+      - name: Configure and start PostgreSQL 17 on port 5433
+        run: |
+          set -euo pipefail
+          sudo pg_ctlcluster 17 main stop || true
+          sudo sed -i "s/^#*port = .*/port = 5433/" /etc/postgresql/17/main/postgresql.conf
+          sudo pg_ctlcluster 17 main start
+          for i in $(seq 1 30); do
+            if pg_isready -h localhost -p 5433 >/dev/null 2>&1; then
+              echo "PostgreSQL 17 is ready on port 5433."
+              break
+            fi
+            sleep 1
+          done
+          pg_isready -h localhost -p 5433
+
+      - name: Create isolated CI test database and restricted role
+        run: |
+          set -euo pipefail
+          DB_PASS="$(openssl rand -hex 24)"
+          echo "::add-mask::${DB_PASS}"
+          echo "TEST_DB_PASSWORD=${DB_PASS}" >> "${GITHUB_ENV}"
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -p 5433 -d postgres <<SQL
+          CREATE ROLE servicehub_test LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '${DB_PASS}';
+          CREATE DATABASE servicehub_test OWNER servicehub_test;
+          REVOKE CONNECT ON DATABASE servicehub_test FROM PUBLIC;
+          SQL
+          PGPASSWORD="${DB_PASS}" psql -w -h localhost -p 5433 -U servicehub_test -d servicehub_test -Atc \
+            "SELECT current_database(), inet_server_port(), current_setting('server_version');"
+          PGPASSWORD="${DB_PASS}" psql -w -h localhost -p 5433 -U servicehub_test -d servicehub_test -Atc \
+            "SELECT name, default_version, trusted FROM pg_available_extensions WHERE name IN ('btree_gist', 'pg_trgm') ORDER BY name;"
+
+      - name: Verify backend build, Flyway migrations, and tests
+        run: mvn -f backend/pom.xml -B verify
+
+      - name: Upload Maven Surefire test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: |
+            backend/target/surefire-reports/*.xml
+            backend/target/surefire-reports/*.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload executable Spring Boot JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jar
+          path: |
+            backend/target/servicehub-api-*.jar
+            !backend/target/servicehub-api-*.jar.original
+          if-no-files-found: error
+          retention-days: 14
+
+  frontend:
+    name: Frontend Verify (Node 22 + Vitest + Vite)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies cleanly
+        run: npm --prefix frontend ci
+
+      - name: Audit production dependencies (fail on vulnerabilities)
+        run: npm --prefix frontend audit --omit=dev
+
+      - name: Capture full dependency audit report (includes deferred dev-only advisories)
+        if: always()
+        run: |
+          mkdir -p frontend/reports
+          npm --prefix frontend audit --json > frontend/reports/npm-audit.json || true
+
+      - name: Run frontend test suite
+        run: npm --prefix frontend test -- --maxWorkers=1 --testTimeout=15000
+
+      - name: Build production frontend bundle
+        run: npm --prefix frontend run build
+
+      - name: Upload frontend production build
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload frontend dependency audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-audit-report
+          path: frontend/reports/npm-audit.json
+          if-no-files-found: warn
+          retention-days: 14

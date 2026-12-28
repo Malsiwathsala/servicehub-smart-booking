@@ -157,9 +157,7 @@ Active branch: `feature/testing-security-deployment` (branched from `main` at `7
 - **Frontend production build (`npm --prefix frontend run build`):** **Passed** (`3.52s`; lazy `AssistantPage` `43.18 kB` / `12.18 kB` gzip; entry `387.18 kB` / `120.49 kB` gzip).
 - **Browser smoke test against hardened Spring Boot `4.1.4` API:** **`16/16` checks passed, `0/84` horizontal overflows, `0` `axe-core` violations, `CLEANUP_LEFTOVER_USERS=0`**. Temporary QA servers stopped.
 
-### Phase 10.3 — Performance and Reliability Optimization (Uncommitted on `feature/testing-security-deployment`)
-
-**Status:** Complete and verified locally (ready for manual review and commit). **Not yet committed.** Live Gemini API verification remains deferred (keep `AI_ENABLED=false` in production).
+### Phase 10.3 — Performance and Reliability Optimization (Committed: `b1b8a87`)
 
 #### Baseline Benchmarks (`servicehub_test`, PostgreSQL `17.12`, JDK 21, local loopback)
 - **Cold backend startup:** `16,494 ms` (`16.5 s`), RSS `453.7 MB` → post-bench `468.1 MB`.
@@ -191,6 +189,28 @@ Active branch: `feature/testing-security-deployment` (branched from `main` at `7
     - `GET /api/categories` (`c=10`): `avg 4.76 ms / p95 6.98 ms (221.2 rps)` (`dev`) vs. `avg 11.87 ms / p95 18.43 ms (109.6 rps)` (`prod` gzip).
   - **Graceful shutdown limitation:** `server.shutdown=graceful` and `20s` timeout are configured and asserted in unit/config tests. Live POSIX `SIGTERM` in-flight drain was **not executed** on Windows because PowerShell `Stop-Process` terminates processes abruptly (`TerminateProcess`); verify live `SIGTERM` drain in Linux/staging during Phase 10.4.
 - **Reserved for Phase 10.4:** CI/CD workflow, production deployment, HTTPS reverse-proxy CSP for SPA assets, live `SIGTERM` graceful-shutdown verification, and deferred live Gemini API verification.
+
+### Phase 10.4.1 — CI/CD Pipeline Setup (Uncommitted on `feature/testing-security-deployment`)
+
+**Status:** Complete and verified locally (ready for manual review, commit, and push for remote GitHub Actions verification). **Not yet pushed or executed on GitHub-hosted runners.**
+
+#### Implemented Changes
+- **`.github/workflows/ci.yml`:** Native PostgreSQL 17 CI workflow (no Docker) with least-privilege `contents: read`, concurrency cancellation, triggers on `push` (`main`, `feature/**`), `pull_request` (`main`), and `workflow_dispatch`:
+  - `backend` job (`ubuntu-24.04`, `timeout-minutes: 15`): Temurin JDK 21, Maven cache, native PostgreSQL 17 on port `5433` with restricted `servicehub_test` role & masked ephemeral CI password, `AI_ENABLED=false`, `mvn -f backend/pom.xml -B verify`, uploads `backend-test-reports` and `backend-jar` (14-day retention).
+  - `frontend` job (`ubuntu-24.04`, `timeout-minutes: 10`): Node 22 LTS, npm cache, `npm --prefix frontend ci`, `npm --prefix frontend audit --omit=dev` (fails CI on production vulnerabilities), full audit JSON report (`frontend-audit-report`, includes deferred dev-only `jsdom`/`parse5`), `npm --prefix frontend test`, `npm --prefix frontend run build`, uploads `frontend-dist`.
+- **`docs/deployment.md`:** Platform-independent deployment guide covering required artifacts, production env vars, PostgreSQL/Flyway requirements, HTTPS/reverse-proxy/CSP headers, health/readiness probes, verification steps, rollback strategy, security scanning policy, GitHub Actions viewing instructions, and outstanding production-readiness items.
+- Updated `docs/README.md` and `README.md`.
+
+#### Local Validation & Regression Results (Phase 10.4.1 — 2026-12-28)
+- **Workflow validation (`actionlint v1.7.12`):** **`0` parse errors, `0` total errors** on `.github/workflows/ci.yml` *(note: `shellcheck` and `pyflakes` not installed in PATH, so those optional rules were skipped)*.
+- **Workflow refinements applied during final pre-commit check:**
+  - Updated frontend CI test command to `npm --prefix frontend test -- --maxWorkers=1 --testTimeout=15000` (eliminates parallel `jsdom` CPU-contention timeouts observed on the local workstation and keeps 2-vCPU GitHub-hosted runners reliable).
+  - Added `pg_available_extensions` check verifying `btree_gist` and `pg_trgm` are present and trusted before Flyway runs.
+- **Backend (`mvn -f backend/pom.xml -o -B verify`):** `BUILD SUCCESS` — **`68/68` passed, `0` failed, `0` errors, `0` skipped** (`1:01 min`).
+- **Frontend (`npm --prefix frontend test -- --maxWorkers=1 --testTimeout=15000`):** **`17/17` files, `200/200` passed** (`71.17s`).
+- **Frontend production build (`npm --prefix frontend run build`):** **Passed** (`4.11s`; entry `387.18 kB` / `120.49 kB` gzip; lazy `AssistantPage` `43.18 kB` / `12.18 kB` gzip).
+- **GitHub-hosted CI execution:** **PENDING** — will execute after manual commit & push.
+- **Reserved for Phase 10.4.2:** Cloud provider selection/deployment, HTTPS reverse-proxy CSP, production DB backups, live Linux `SIGTERM` drain check, prod benchmark without DEBUG logging, and deferred live Gemini API verification.
 
 ## Remaining Tasks & Backlog
 

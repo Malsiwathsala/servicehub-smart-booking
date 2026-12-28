@@ -20,3 +20,4 @@
 - [Administrator dashboard](admin-dashboard.md) documents account access, provider visibility, category management, monitoring, analytics and audit.
 - [Ratings and reviews](ratings-and-reviews.md) documents eligibility, public rating calculations, review workflows and moderation.
 - [Booking assistant backend](ai-booking-agent.md) documents Gemini setup, conversation and tool limits, privacy, and explicit booking confirmation.
+- [Deployment preparation](deployment.md) documents build artifacts, production environment variables, HTTPS/reverse-proxy/CSP requirements, CI scanning policy, and rollback steps.

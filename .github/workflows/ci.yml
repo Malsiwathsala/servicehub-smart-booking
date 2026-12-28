@@ -107,8 +107,8 @@ jobs:
           SQL
           PGPASSWORD="${DB_PASS}" psql -w -h localhost -p 5433 -U servicehub_test -d servicehub_test -Atc \
             "SELECT current_database(), inet_server_port(), current_setting('server_version');"
-          PGPASSWORD="${DB_PASS}" psql -w -h localhost -p 5433 -U servicehub_test -d servicehub_test -Atc \
-            "SELECT name, default_version, trusted FROM pg_available_extensions WHERE name IN ('btree_gist', 'pg_trgm') ORDER BY name;"
+          PGPASSWORD="${DB_PASS}" psql -w -h localhost -p 5433 -U servicehub_test -d servicehub_test -v ON_ERROR_STOP=1 -Atc \
+            "SELECT e.name, e.default_version, v.trusted FROM pg_available_extensions e JOIN pg_available_extension_versions v ON v.name = e.name AND v.version = e.default_version WHERE e.name IN ('btree_gist', 'pg_trgm') ORDER BY e.name;"
 
       - name: Verify backend build, Flyway migrations, and tests
         run: mvn -f backend/pom.xml -B verify

@@ -217,7 +217,15 @@ Active branch: `feature/testing-security-deployment` (branched from `main` at `7
   - Replaced direct `sed` edit assumption with conditional `pg_lsclusters` detection, explicit `sudo pg_createcluster 17 main --port=5433` when missing, `sudo pg_conftool 17 main set port 5433` when existing on another port, safe startup with cluster/log diagnostics on failure, `pg_isready` readiness check, and server version/port verification.
   - Upgraded deprecated Node.js 20 GitHub Actions to verified official latest majors: `actions/checkout@v7` (`v7.0.1`), `actions/setup-java@v6` (`v6.3.0`), `actions/setup-node@v7` (`v7.2.0`), and `actions/upload-artifact@v7` (`v7.0.2`). Java 21 and app Node.js 22 unchanged.
   - Re-validated with `actionlint v1.7.12`: **`0` parse errors, `0` total errors**.
-- **Second GitHub-hosted CI execution:** **PENDING** — will execute after manual commit & push.
+- **GitHub-hosted CI execution (Run 2 — commit `a95d6c2`):**
+  - Frontend CI: **PASSED**.
+  - PostgreSQL 17 installation, cluster `17 main` initialization on port `5433` (`17.12`), restricted role, and isolated `servicehub_test` DB creation: **PASSED** (`servicehub_test|5433|17.12`).
+  - Extension diagnostic query: **FAILED** — `ERROR: column "trusted" does not exist` (selected `trusted` from `pg_available_extensions` instead of `pg_available_extension_versions`). Backend Maven tests did not execute.
+- **SQL Diagnostic Fix Applied (uncommitted on `feature/testing-security-deployment`):**
+  - Joined `pg_available_extensions e` with `pg_available_extension_versions v ON v.name = e.name AND v.version = e.default_version` to read `v.trusted` for the default version of `btree_gist` and `pg_trgm` (with `-v ON_ERROR_STOP=1`).
+  - Executed read-only against local native PostgreSQL `17.12` (`localhost:5433/servicehub_test` as restricted role `servicehub_test`): returned `btree_gist|1.7|t` and `pg_trgm|1.6|t`.
+  - Re-validated with `actionlint v1.7.12`: **`0` parse errors, `0` total errors**.
+- **Third GitHub-hosted CI execution:** **PENDING** — will execute after manual commit & push.
 - **Reserved for Phase 10.4.2:** Cloud provider selection/deployment, HTTPS reverse-proxy CSP, production DB backups, live Linux `SIGTERM` drain check, prod benchmark without DEBUG logging, and deferred live Gemini API verification.
 
 ## Remaining Tasks & Backlog

@@ -29,12 +29,12 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Set up JDK 21 (Eclipse Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -55,9 +55,34 @@ jobs:
       - name: Configure and start PostgreSQL 17 on port 5433
         run: |
           set -euo pipefail
-          sudo pg_ctlcluster 17 main stop || true
-          sudo sed -i "s/^#*port = .*/port = 5433/" /etc/postgresql/17/main/postgresql.conf
-          sudo pg_ctlcluster 17 main start
+          test -x /usr/lib/postgresql/17/bin/postgres
+          echo "Installed PostgreSQL clusters before setup:"
+          sudo pg_lsclusters || true
+          if pg_lsclusters -h | awk '$1 == "17" && $2 == "main" { found = 1 } END { exit !found }'; then
+            echo "Cluster 17/main already exists."
+            CURRENT_PORT="$(pg_lsclusters -h | awk '$1 == "17" && $2 == "main" { print $3 }')"
+            CURRENT_STATUS="$(pg_lsclusters -h | awk '$1 == "17" && $2 == "main" { print $4 }')"
+            if [ "${CURRENT_PORT}" != "5433" ]; then
+              if [ "${CURRENT_STATUS}" = "online" ]; then
+                sudo pg_ctlcluster 17 main stop
+              fi
+              sudo pg_conftool 17 main set port 5433
+            fi
+          else
+            echo "Creating PostgreSQL cluster 17/main on port 5433."
+            sudo pg_createcluster 17 main --port=5433
+          fi
+          CURRENT_STATUS="$(pg_lsclusters -h | awk '$1 == "17" && $2 == "main" { print $4 }')"
+          if [ "${CURRENT_STATUS}" != "online" ]; then
+            if ! sudo pg_ctlcluster 17 main start; then
+              echo "Failed to start PostgreSQL 17/main. Diagnostics:"
+              sudo pg_lsclusters || true
+              sudo tail -n 50 /var/log/postgresql/postgresql-17-main.log || true
+              exit 1
+            fi
+          fi
+          echo "Installed PostgreSQL clusters after setup:"
+          sudo pg_lsclusters
           for i in $(seq 1 30); do
             if pg_isready -h localhost -p 5433 >/dev/null 2>&1; then
               echo "PostgreSQL 17 is ready on port 5433."
@@ -66,6 +91,8 @@ jobs:
             sleep 1
           done
           pg_isready -h localhost -p 5433
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -p 5433 -d postgres -Atc \
+            "SELECT version(), inet_server_port();"
 
       - name: Create isolated CI test database and restricted role
         run: |
@@ -88,7 +115,7 @@ jobs:
 
       - name: Upload Maven Surefire test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-test-reports
           path: |
@@ -98,7 +125,7 @@ jobs:
           retention-days: 14
 
       - name: Upload executable Spring Boot JAR
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-jar
           path: |
@@ -114,12 +141,12 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Set up Node.js 22 LTS
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -144,7 +171,7 @@ jobs:
         run: npm --prefix frontend run build
 
       - name: Upload frontend production build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-dist
           path: frontend/dist
@@ -153,7 +180,7 @@ jobs:
 
       - name: Upload frontend dependency audit report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-audit-report
           path: frontend/reports/npm-audit.json

@@ -209,7 +209,15 @@ Active branch: `feature/testing-security-deployment` (branched from `main` at `7
 - **Backend (`mvn -f backend/pom.xml -o -B verify`):** `BUILD SUCCESS` — **`68/68` passed, `0` failed, `0` errors, `0` skipped** (`1:01 min`).
 - **Frontend (`npm --prefix frontend test -- --maxWorkers=1 --testTimeout=15000`):** **`17/17` files, `200/200` passed** (`71.17s`).
 - **Frontend production build (`npm --prefix frontend run build`):** **Passed** (`4.11s`; entry `387.18 kB` / `120.49 kB` gzip; lazy `AssistantPage` `43.18 kB` / `12.18 kB` gzip).
-- **GitHub-hosted CI execution:** **PENDING** — will execute after manual commit & push.
+- **GitHub-hosted CI execution (Run 1 — commit `097ed91`):**
+  - Frontend CI: **PASSED**.
+  - Backend CI: **FAILED** at `Configure and start PostgreSQL 17 on port 5433` — `Error: specified cluster '17 main' does not exist` / `sed: can't read /etc/postgresql/17/main/postgresql.conf` (backend tests did not execute).
+  - Deprecation warning reported: Node.js 20-based GitHub Actions (`actions/setup-java@v4`).
+- **CI Fix Applied (uncommitted on `feature/testing-security-deployment`):**
+  - Replaced direct `sed` edit assumption with conditional `pg_lsclusters` detection, explicit `sudo pg_createcluster 17 main --port=5433` when missing, `sudo pg_conftool 17 main set port 5433` when existing on another port, safe startup with cluster/log diagnostics on failure, `pg_isready` readiness check, and server version/port verification.
+  - Upgraded deprecated Node.js 20 GitHub Actions to verified official latest majors: `actions/checkout@v7` (`v7.0.1`), `actions/setup-java@v6` (`v6.3.0`), `actions/setup-node@v7` (`v7.2.0`), and `actions/upload-artifact@v7` (`v7.0.2`). Java 21 and app Node.js 22 unchanged.
+  - Re-validated with `actionlint v1.7.12`: **`0` parse errors, `0` total errors**.
+- **Second GitHub-hosted CI execution:** **PENDING** — will execute after manual commit & push.
 - **Reserved for Phase 10.4.2:** Cloud provider selection/deployment, HTTPS reverse-proxy CSP, production DB backups, live Linux `SIGTERM` drain check, prod benchmark without DEBUG logging, and deferred live Gemini API verification.
 
 ## Remaining Tasks & Backlog
